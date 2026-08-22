@@ -7,6 +7,7 @@ import { clearSession } from "../../lib/session";
 import { baseApi } from "../../redux/api/baseApi";
 import { clearAuth } from "../../redux/features/authSlice";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import ChatWorkspace from "./ChatWorkspace";
 
 export default function ChatGate() {
   const router = useRouter();
@@ -57,15 +58,10 @@ export default function ChatGate() {
           </button>
         </header>
 
-        <section className="grid flex-1 place-items-center p-8 text-center">
-          <div className="max-w-md">
-            <p className="mb-3 text-sm font-medium text-cyan-200">Next phase starts here</p>
-            <h1 className="text-4xl font-semibold tracking-[-0.05em] text-white">Your conversations will live here.</h1>
-            <p className="mt-4 leading-7 text-slate-400">
-              Welcome, {user?.name ?? "there"}. The authentication layer is connected; the conversation workspace comes next.
-            </p>
-          </div>
-        </section>
+        <ChatWorkspace
+          currentUserId={user?.id ?? ""}
+          currentUserName={user?.name ?? "there"}
+        />
       </div>
     </main>
   );
