@@ -8,6 +8,7 @@ import { baseApi } from "../../redux/api/baseApi";
 import { clearAuth } from "../../redux/features/authSlice";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { useChatSocket } from "../../hooks/useChatSocket";
+import AuthLoadingScreen from "../auth/AuthLoadingScreen";
 import ChatWorkspace from "./ChatWorkspace";
 
 export default function ChatGate() {
@@ -30,16 +31,12 @@ export default function ChatGate() {
   }
 
   if (!isHydrated || !isAuthenticated) {
-    return (
-      <main className="grid min-h-screen place-items-center bg-[#07111f] text-slate-100">
-        <div className="h-9 w-9 animate-spin rounded-full border-2 border-cyan-300/30 border-t-cyan-300" />
-      </main>
-    );
+    return <AuthLoadingScreen />;
   }
 
   return (
-    <main className="h-[100dvh] overflow-hidden bg-[#07111f] text-slate-100">
-      <div className="flex h-full min-h-0 w-full flex-col overflow-hidden border border-white/10 bg-white/[0.05] shadow-2xl shadow-black/20">
+    <main className="h-[100dvh] min-h-[100dvh] w-full min-w-0 overflow-hidden bg-[#07111f] text-slate-100">
+      <div className="flex h-full min-h-0 min-w-0 w-full flex-col overflow-hidden border border-white/10 bg-white/[0.05] shadow-2xl shadow-black/20">
         <header className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cyan-300 text-[#07111f]">

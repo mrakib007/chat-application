@@ -232,6 +232,13 @@ test("protected chat redirects unauthenticated visitors", async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test("authenticated visitors start in chat instead of the landing page", async ({ page }) => {
+  await seedSession(page);
+  await page.goto("/");
+
+  await expect(page).toHaveURL(/\/chat$/);
+});
+
 test("chat uses the viewport as its app shell", async ({ page }) => {
   await mockChatApi(page);
   await seedSession(page);
@@ -252,7 +259,10 @@ test("chat uses the viewport as its app shell", async ({ page }) => {
       return {
         viewportWidth: window.innerWidth,
         viewportHeight: window.innerHeight,
+        documentScrollWidth: document.documentElement.scrollWidth,
         documentScrollHeight: document.documentElement.scrollHeight,
+        bodyScrollWidth: document.body.scrollWidth,
+        bodyScrollHeight: document.body.scrollHeight,
         shellTop: shellRect?.top ?? -1,
         shellLeft: shellRect?.left ?? -1,
         shellWidth: shellRect?.width ?? 0,
@@ -260,7 +270,10 @@ test("chat uses the viewport as its app shell", async ({ page }) => {
       };
     });
 
+    expect(metrics.documentScrollWidth).toBe(metrics.viewportWidth);
     expect(metrics.documentScrollHeight).toBe(metrics.viewportHeight);
+    expect(metrics.bodyScrollWidth).toBe(metrics.viewportWidth);
+    expect(metrics.bodyScrollHeight).toBe(metrics.viewportHeight);
     expect(metrics.shellTop).toBe(0);
     expect(metrics.shellLeft).toBe(0);
     expect(metrics.shellWidth).toBe(metrics.viewportWidth);

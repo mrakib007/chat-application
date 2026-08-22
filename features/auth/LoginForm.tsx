@@ -9,6 +9,7 @@ import { setAuthSession } from "../../redux/features/authSlice";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { getApiErrorMessage } from "../../lib/apiError";
 import { writeSession } from "../../lib/session";
+import AuthLoadingScreen from "./AuthLoadingScreen";
 import {
   validateLoginForm,
   type LoginFieldErrors,
@@ -63,11 +64,7 @@ export default function LoginForm() {
   }
 
   if (!isHydrated || isAuthenticated) {
-    return (
-      <main className="grid min-h-screen place-items-center bg-[#07111f] text-slate-100">
-        <div className="h-9 w-9 animate-spin rounded-full border-2 border-cyan-300/30 border-t-cyan-300" />
-      </main>
-    );
+    return <AuthLoadingScreen />;
   }
 
   return (

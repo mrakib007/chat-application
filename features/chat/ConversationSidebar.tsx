@@ -37,7 +37,7 @@ export function ConversationSidebar({
   onNewConversation,
 }: ConversationSidebarProps) {
   return (
-    <aside className="flex min-h-0 flex-col border-b border-white/10 bg-[#0a1728]/70 lg:w-[22rem] lg:border-b-0 lg:border-r">
+    <aside className="flex min-h-0 min-w-0 flex-1 flex-col border-b border-white/10 bg-[#0a1728]/70 lg:w-[22rem] lg:flex-none lg:border-b-0 lg:border-r">
       <div className="flex min-h-16 items-center justify-between border-b border-white/10 px-5 py-3">
         <div>
           <div className="flex items-center gap-2">
