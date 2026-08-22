@@ -7,11 +7,11 @@ Relay is a focused real-time chat experience for direct and group conversations.
 | Resource | Link |
 | --- | --- |
 | Repository | <https://github.com/mrakib007/chat-application> |
-| Landing page | Pending deployment origin: `${NEXT_PUBLIC_SITE_URL}/` |
-| Chat workspace | Pending deployment origin: `${NEXT_PUBLIC_SITE_URL}/chat` |
+| Landing page | <https://chat-application-psi-smoky.vercel.app/> |
+| Chat workspace | <https://chat-application-psi-smoky.vercel.app/chat> |
 | Supplied API Swagger | <https://frontend-task-chatapp.onrender.com/docs/> |
 
-The application is release-ready locally. The two hosted application links remain pending until the deployment origin is supplied and verified; no placeholder hostname is being presented as a live URL.
+The application is deployed on Vercel at the links above. The public landing and login routes are available, while `/chat` remains protected and redirects unauthenticated visitors to `/login`. A final two-account hosted messaging check remains the recommended release verification because it requires approved disposable accounts.
 
 ## What is included
 
@@ -23,6 +23,7 @@ The application is release-ready locally. The two hosted application links remai
 - Group creation with a name and at least two additional participants.
 - Message history with loading, empty, error, retry, and automatic top-of-history loading states.
 - Enter-to-send composer with Shift+Enter for a newline and local whitespace validation.
+- Conversation-scoped appearance settings with five wallpaper themes, color/depth controls, and locally persisted quick-emoji preferences.
 - Mobile list/thread navigation, per-conversation unread counts, polite incoming-message announcements, and keyboard-safe conversation dialogs.
 - Socket.IO live message and conversation updates without a refresh.
 - Attention-aware scrolling: new messages do not force the user away from older content, and older-message loading preserves the viewport while fetching 30-message pages.
@@ -61,7 +62,7 @@ Create `.env.local` when overriding the supplied defaults:
 ```bash
 NEXT_PUBLIC_API_URL=https://frontend-task-chatapp.onrender.com/api
 NEXT_PUBLIC_SOCKET_URL=https://frontend-task-chatapp.onrender.com
-NEXT_PUBLIC_SITE_URL=https://your-deployed-origin.example
+NEXT_PUBLIC_SITE_URL=https://chat-application-psi-smoky.vercel.app
 ```
 
 `NEXT_PUBLIC_API_URL` defaults to the supplied REST base URL. `NEXT_PUBLIC_SOCKET_URL` is optional; when omitted, the socket origin is derived from the REST URL by removing `/api`. Environment files are ignored and must never contain committed tokens.
@@ -88,12 +89,12 @@ The browser suite starts its own production server on port `3100`; install its l
    ```bash
    NEXT_PUBLIC_API_URL=https://frontend-task-chatapp.onrender.com/api
    NEXT_PUBLIC_SOCKET_URL=https://frontend-task-chatapp.onrender.com
-   NEXT_PUBLIC_SITE_URL=https://your-deployed-origin.example
+   NEXT_PUBLIC_SITE_URL=https://chat-application-psi-smoky.vercel.app
    ```
 
 4. Deploy with the default build command, `npm run build`.
 5. Verify `/`, `/login`, and `/chat` on the deployed origin. Use two authenticated sessions to verify that a message sent in one session appears in the other without a refresh.
-6. Set `NEXT_PUBLIC_SITE_URL` to the deployed origin and replace the pending application links in the submission table with the verified `/` and `/chat` URLs.
+6. Keep `NEXT_PUBLIC_SITE_URL` equal to the production origin. The current submission uses `https://chat-application-psi-smoky.vercel.app`; update the submission links above if Vercel's production domain changes.
 
 No custom rewrites or server configuration are required for this Next.js app.
 
@@ -177,13 +178,13 @@ The chat workspace prioritizes the active conversation on desktop and uses a lis
 The latest verified local handoff passed:
 
 ```text
-42 unit tests passed
-7 Playwright Chromium smoke tests passed with mocked REST and Socket.IO behavior
+48 unit tests passed
+18 Playwright Chromium smoke tests passed with mocked REST and Socket.IO behavior
 ESLint passed
 Next.js production build passed
 ```
 
-The browser smoke checks confirm landing reading mode, login validation, protected redirects, mobile list/thread navigation, dialog Escape/focus behavior, failed-send draft preservation, direct/group creation, participant selection semantics, and loading the next message-history page at the scroll boundary. Real deployment verification still needs the deployed origin and two approved disposable accounts.
+The browser smoke checks confirm landing reading mode, login validation, protected redirects, mobile list/thread navigation, dialog Escape/focus behavior, failed-send draft preservation, direct/group creation, participant selection semantics, appearance customization, and loading the next message-history page at the scroll boundary. The deployed public-route check confirmed that `/` and `/login` render and unauthenticated `/chat` redirects to `/login`. Two-account hosted messaging and Socket.IO verification still requires approved disposable accounts.
 
 ## AI assistance and manual decisions
 
@@ -202,7 +203,6 @@ Manual engineering decisions and checks included:
 
 The remaining release gates are:
 
-- Deploy the app and add the real landing and chat URLs above.
 - Verify two-session messaging, reconnect behavior, Socket.IO updates, and the hosted environment with disposable accounts.
 - Expand Playwright coverage for reconnect, scroll preservation, duplicate events, and older-history pagination.
 - Resolve or replace the backend's unreliable message cursor contract.
