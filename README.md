@@ -73,6 +73,23 @@ npm start
 
 The production server started by `npm start` serves the build created by `npm run build`.
 
+## Deploy on Vercel
+
+1. Import `https://github.com/mrakib007/chat-application` into Vercel.
+2. Keep the detected framework as Next.js and the root directory at the repository root.
+3. Add these production environment variables:
+
+   ```bash
+   NEXT_PUBLIC_API_URL=https://frontend-task-chatapp.onrender.com/api
+   NEXT_PUBLIC_SOCKET_URL=https://frontend-task-chatapp.onrender.com
+   ```
+
+4. Deploy with the default build command, `npm run build`.
+5. Verify `/`, `/login`, and `/chat` on the deployed origin. Use two authenticated sessions to verify that a message sent in one session appears in the other without a refresh.
+6. Replace the two placeholder application links in the submission table with the deployed origin and its `/chat` route.
+
+No custom rewrites or server configuration are required for this Next.js app.
+
 ## Architecture
 
 The project uses the Next.js App Router for routing and keeps the interactive application code in feature folders:
