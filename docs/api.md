@@ -272,7 +272,7 @@ Events defined by the supplied API contract:
 | Server to client | `message:new` | `{ id, conversation, sender, text, createdAt }` |
 | Server to client | `conversation:updated` | Updated group conversation |
 
-The frontend will deduplicate incoming messages by `_id`, patch RTK Query caches, and preserve the current scroll position when the user is reading older messages.
+The frontend deduplicates incoming messages by the canonical normalized id, patches RTK Query caches, and preserves the current scroll position when the user is reading older messages.
 
 The live `message:new` event uses `id` for the message identifier, while REST responses use `_id`. The normalization layer accepts both forms.
 

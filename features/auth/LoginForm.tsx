@@ -135,7 +135,7 @@ export default function LoginForm() {
                   onChange={(event) => updateField("phone", event.target.value)}
                   aria-invalid={Boolean(fieldErrors.phone)}
                   aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
-                  className="h-13 w-full rounded-2xl border border-white/10 bg-black/20 px-4 text-base text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70 focus:ring-4 focus:ring-cyan-300/10 aria-[invalid=true]:border-rose-300/70"
+                  className="h-14 w-full rounded-2xl border border-white/10 bg-black/20 px-4 text-base text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70 focus:ring-4 focus:ring-cyan-300/10 aria-[invalid=true]:border-rose-300/70"
                 />
                 {fieldErrors.phone ? (
                   <p id="phone-error" className="mt-2 text-sm text-rose-300">
@@ -158,7 +158,7 @@ export default function LoginForm() {
                   onChange={(event) => updateField("name", event.target.value)}
                   aria-invalid={Boolean(fieldErrors.name)}
                   aria-describedby={fieldErrors.name ? "name-error" : undefined}
-                  className="h-13 w-full rounded-2xl border border-white/10 bg-black/20 px-4 text-base text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70 focus:ring-4 focus:ring-cyan-300/10 aria-[invalid=true]:border-rose-300/70"
+                  className="h-14 w-full rounded-2xl border border-white/10 bg-black/20 px-4 text-base text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70 focus:ring-4 focus:ring-cyan-300/10 aria-[invalid=true]:border-rose-300/70"
                 />
                 {fieldErrors.name ? (
                   <p id="name-error" className="mt-2 text-sm text-rose-300">
@@ -176,7 +176,7 @@ export default function LoginForm() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="group flex h-13 w-full items-center justify-center gap-3 rounded-2xl bg-cyan-300 px-5 font-semibold text-[#07111f] transition hover:bg-cyan-200 focus:outline-none focus:ring-4 focus:ring-cyan-200/25 disabled:cursor-not-allowed disabled:opacity-60"
+                className="group flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-cyan-300 px-5 font-semibold text-[#07111f] transition hover:bg-cyan-200 focus:outline-none focus:ring-4 focus:ring-cyan-200/25 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isLoading ? "Connecting..." : "Continue to Relay"}
                 {!isLoading ? <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /> : null}
