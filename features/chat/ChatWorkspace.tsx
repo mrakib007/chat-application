@@ -1,11 +1,18 @@
 "use client";
 
-import { LoaderCircle, MessageCircle, Users } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, LoaderCircle, MessageCircle, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useGetConversationsQuery } from "../../redux/api/chatApi";
 import type { Conversation, Message } from "../../types/domain";
 import type { ChatConnectionStatus } from "../../hooks/useChatSocket";
 import { ConversationSidebar } from "./ConversationSidebar";
+import { clearUnreadCount, incrementUnreadCount, type UnreadCounts } from "./chatUnread";
+import {
+  getInitialConversationId,
+  getMobileViewAfterBack,
+  getMobileViewAfterSelection,
+  type MobileChatView,
+} from "./chatWorkspaceState";
 import { getConversationInitials, getConversationTitle } from "./chatPresentation";
 import { MessagePanel } from "./MessagePanel";
 import { NewConversationDialog } from "./NewConversationDialog";
@@ -18,7 +25,11 @@ type ChatWorkspaceProps = {
 
 export default function ChatWorkspace({ currentUserId, incomingMessage, connectionStatus }: ChatWorkspaceProps) {
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<MobileChatView>("list");
+  const [unreadCounts, setUnreadCounts] = useState<UnreadCounts>({});
+  const [isNarrowScreen, setIsNarrowScreen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const lastCountedIncomingMessageIdRef = useRef<string | null>(null);
   const {
     data: conversations = [],
     isLoading,
@@ -31,12 +42,46 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
   const effectiveSelectedConversationId =
     selectedConversationId && conversations.some(({ id }) => id === selectedConversationId)
       ? selectedConversationId
-      : conversations[0]?.id ?? null;
+      : getInitialConversationId(conversations);
   const selectedConversation =
     conversations.find(({ id }) => id === effectiveSelectedConversationId) ?? null;
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 1023px)");
+    const updateScreenSize = () => setIsNarrowScreen(mediaQuery.matches);
+
+    updateScreenSize();
+    mediaQuery.addEventListener("change", updateScreenSize);
+    return () => mediaQuery.removeEventListener("change", updateScreenSize);
+  }, []);
+
+  useEffect(() => {
+    if (!incomingMessage || incomingMessage.senderId === currentUserId) return;
+    if (!conversations.some(({ id }) => id === incomingMessage.conversationId)) return;
+    if (lastCountedIncomingMessageIdRef.current === incomingMessage.id) return;
+
+    lastCountedIncomingMessageIdRef.current = incomingMessage.id;
+    const isAnotherConversation = incomingMessage.conversationId !== effectiveSelectedConversationId;
+    const isListViewOnNarrowScreen = isNarrowScreen && mobileView === "list";
+
+    if (isAnotherConversation || isListViewOnNarrowScreen) {
+      const timeoutId = window.setTimeout(() => {
+        setUnreadCounts((counts) => incrementUnreadCount(counts, incomingMessage.conversationId));
+      }, 0);
+      return () => window.clearTimeout(timeoutId);
+    }
+  }, [conversations, currentUserId, effectiveSelectedConversationId, incomingMessage, isNarrowScreen, mobileView]);
+
+  function handleConversationSelect(conversationId: string) {
+    setSelectedConversationId(conversationId);
+    setMobileView(getMobileViewAfterSelection());
+    setUnreadCounts((counts) => clearUnreadCount(counts, conversationId));
+  }
+
   function handleConversationCreated(conversation: Conversation) {
     setSelectedConversationId(conversation.id);
+    setMobileView(getMobileViewAfterSelection());
+    setUnreadCounts((counts) => clearUnreadCount(counts, conversation.id));
     setDialogOpen(false);
     void refetch();
   }
@@ -44,23 +89,34 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <ConversationSidebar
-          conversations={conversations}
-          currentUserId={currentUserId}
-          selectedConversationId={selectedConversationId}
-          isLoading={isLoading}
-          isError={isError}
-          error={error}
-          isFetching={isFetching}
-          onSelect={setSelectedConversationId}
-          onRetry={() => void refetch()}
-          onNewConversation={() => setDialogOpen(true)}
-        />
+        <div className={`${mobileView === "thread" ? "hidden" : "flex"} min-h-0 lg:flex`}>
+          <ConversationSidebar
+            conversations={conversations}
+            currentUserId={currentUserId}
+            selectedConversationId={effectiveSelectedConversationId}
+            unreadCounts={unreadCounts}
+            isLoading={isLoading}
+            isError={isError}
+            error={error}
+            isFetching={isFetching}
+            onSelect={handleConversationSelect}
+            onRetry={() => void refetch()}
+            onNewConversation={() => setDialogOpen(true)}
+          />
+        </div>
 
-        <section className="flex min-h-[30rem] min-w-0 flex-1 flex-col bg-[#07111f]/70">
+        <section className={`${mobileView === "list" ? "hidden" : "flex"} min-h-[30rem] min-w-0 flex-1 flex-col bg-[#07111f]/70 lg:flex`}>
           {selectedConversation ? (
             <>
               <header className="flex items-center gap-3 border-b border-white/10 px-5 py-5 sm:px-8">
+                <button
+                  type="button"
+                  onClick={() => setMobileView(getMobileViewAfterBack())}
+                  aria-label="Back to conversations"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-400 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-300/30 lg:hidden"
+                >
+                  <ArrowLeft size={18} />
+                </button>
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-fuchsia-200 to-cyan-200 text-sm font-black text-[#07111f]">
                   {getConversationInitials(selectedConversation, currentUserId)}
                 </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Message } from "../../types/domain";
+import { formatMessageDateTime } from "./chatPresentation";
 
 type MessageBubbleProps = {
   message: Message;
@@ -24,6 +25,8 @@ export function MessageBubble({ message, isOwnMessage, senderName }: MessageBubb
         </div>
         <time
           dateTime={message.createdAt}
+          aria-label={formatMessageDateTime(message.createdAt)}
+          title={formatMessageDateTime(message.createdAt)}
           className={`mt-1 px-1 text-[10px] text-slate-600 ${isOwnMessage ? "text-right" : "text-left"}`}
         >
           {formatMessageTime(message.createdAt)}

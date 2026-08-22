@@ -2,18 +2,19 @@ import { ArrowDownRight, ArrowUpRight, Check, MessageCircle, MoveRight, Users, Z
 import Link from "next/link";
 import { FeatureSection } from "./FeatureSection";
 import { landingFeatureCards } from "./landingContent";
+import { AttentionAwareDemo } from "./AttentionAwareDemo";
 import { InteractiveChatPreview } from "./InteractiveChatPreview";
 
 export default function LandingPage() {
   return (
-    <main className="overflow-hidden bg-[#07111f] text-slate-100">
+    <main className="overflow-hidden bg-[var(--relay-ink)] text-slate-100">
       <div className="relative isolate">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_14%,rgba(103,232,249,0.14),transparent_27%),radial-gradient(circle_at_10%_26%,rgba(244,114,182,0.1),transparent_22%)]" />
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] bg-[linear-gradient(180deg,rgba(7,17,31,0)_0%,#07111f_88%)]" />
 
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
           <Link href="/" className="group inline-flex items-center gap-3 focus:outline-none focus:ring-4 focus:ring-cyan-300/15">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cyan-300 text-[#07111f] shadow-lg shadow-cyan-300/10 transition group-hover:rotate-[-6deg]">
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cyan-300 text-[var(--relay-ink)] shadow-lg shadow-cyan-300/10 transition group-hover:rotate-[-6deg]">
               <MessageCircle size={20} strokeWidth={2.5} />
             </span>
             <span className="text-lg font-semibold tracking-[-0.03em] text-white">Relay</span>
@@ -43,7 +44,7 @@ export default function LandingPage() {
               Relay is a real-time chat space for the conversations that deserve your full attention—direct, group, and always in reach.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href="/login" className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-cyan-300 px-6 text-sm font-bold text-[#07111f] shadow-xl shadow-cyan-300/10 transition hover:-translate-y-0.5 hover:bg-cyan-200 focus:outline-none focus:ring-4 focus:ring-cyan-300/20">
+              <Link href="/login" className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-cyan-300 px-6 text-sm font-bold text-[var(--relay-ink)] shadow-xl shadow-cyan-300/10 transition hover:-translate-y-0.5 hover:bg-cyan-200 focus:outline-none focus:ring-4 focus:ring-cyan-300/20">
                 Start a conversation
                 <MoveRight size={17} />
               </Link>
@@ -105,38 +106,19 @@ export default function LandingPage() {
           title="A new message should arrive. Your attention should not be hijacked."
           description="When you are at the bottom, Relay keeps the latest message in view. When you have gone back to read, it leaves your place alone and gives you a gentle way back."
         >
-          <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#0b1a2d] p-4 shadow-2xl shadow-black/20">
-            <div className="rounded-[1.5rem] border border-white/10 bg-[#07111f] p-5 sm:p-7">
-              <div className="flex items-center justify-between border-b border-white/10 pb-5">
-                <div>
-                  <p className="text-sm font-semibold text-white">Reading earlier</p>
-                  <p className="mt-1 text-xs text-slate-600">You are in control of the scroll</p>
-                </div>
-                <span className="rounded-full border border-amber-200/20 bg-amber-200/[0.06] px-3 py-1.5 text-[10px] font-semibold text-amber-100">2 new</span>
-              </div>
-              <div className="space-y-4 py-6">
-                <div className="h-12 w-3/5 rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.06]" />
-                <div className="ml-auto h-16 w-4/5 rounded-2xl rounded-br-md bg-cyan-300/80" />
-                <div className="h-20 w-2/3 rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.06]" />
-                <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-cyan-200/30 bg-[#0b1a2d] px-4 py-2 text-xs font-bold text-cyan-100 shadow-xl shadow-black/20">
-                  <ArrowDownRight size={13} />
-                  Jump to latest
-                </div>
-              </div>
-            </div>
-          </div>
+          <AttentionAwareDemo />
         </FeatureSection>
       </section>
 
       <section id="built-for" className="mx-auto max-w-7xl scroll-mt-8 px-6 py-24 lg:px-10 lg:py-32">
-        <div className="relative overflow-hidden rounded-[2.5rem] border border-cyan-200/15 bg-[radial-gradient(circle_at_80%_20%,rgba(103,232,249,0.16),transparent_34%),#0b1a2d] px-7 py-14 sm:px-14 sm:py-20">
+        <div className="relative overflow-hidden rounded-[2.5rem] border border-cyan-200/15 bg-[radial-gradient(circle_at_80%_20%,rgba(103,232,249,0.16),transparent_34%),var(--relay-panel)] px-7 py-14 sm:px-14 sm:py-20">
           <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border border-cyan-200/10" />
           <div className="absolute -right-4 -top-8 h-40 w-40 rounded-full border border-cyan-200/10" />
           <div className="relative max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200/70">Built for the moment between moments</p>
             <h2 className="mt-4 text-4xl font-semibold tracking-[-0.06em] text-white sm:text-6xl">Good conversations do not need more noise.</h2>
             <p className="mt-5 max-w-xl text-base leading-8 text-slate-400">Open a room, bring in the people who matter, and let Relay handle the distance.</p>
-            <Link href="/login" className="mt-8 inline-flex h-14 items-center gap-2 rounded-2xl bg-cyan-300 px-5 text-sm font-bold text-[#07111f] transition hover:bg-cyan-200 focus:outline-none focus:ring-4 focus:ring-cyan-300/20">
+            <Link href="/login" className="mt-8 inline-flex h-14 items-center gap-2 rounded-2xl bg-cyan-300 px-5 text-sm font-bold text-[var(--relay-ink)] transition hover:bg-cyan-200 focus:outline-none focus:ring-4 focus:ring-cyan-300/20">
               Try Relay
               <MoveRight size={17} />
             </Link>

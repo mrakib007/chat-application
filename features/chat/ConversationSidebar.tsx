@@ -13,6 +13,7 @@ type ConversationSidebarProps = {
   conversations: Conversation[];
   currentUserId: string;
   selectedConversationId: string | null;
+  unreadCounts: Record<string, number>;
   isLoading: boolean;
   isError: boolean;
   error: unknown;
@@ -26,6 +27,7 @@ export function ConversationSidebar({
   conversations,
   currentUserId,
   selectedConversationId,
+  unreadCounts,
   isLoading,
   isError,
   error,
@@ -92,11 +94,13 @@ export function ConversationSidebar({
         {!isLoading && !isError
           ? conversations.map((conversation) => {
               const isSelected = conversation.id === selectedConversationId;
+              const unreadCount = unreadCounts[conversation.id] ?? 0;
               return (
                 <button
                   type="button"
                   key={conversation.id}
                   aria-pressed={isSelected}
+                  aria-label={`${getConversationTitle(conversation, currentUserId)}${unreadCount > 0 ? `, ${unreadCount} unread message${unreadCount === 1 ? "" : "s"}` : ""}`}
                   onClick={() => onSelect(conversation.id)}
                   className={`mb-1 flex w-full items-center gap-3 rounded-2xl p-3 text-left transition focus:outline-none focus:ring-2 focus:ring-cyan-300/40 ${
                     isSelected
@@ -114,6 +118,11 @@ export function ConversationSidebar({
                       </span>
                       {conversation.type === "group" ? (
                         <Users size={13} className="shrink-0 text-cyan-200/60" aria-label="Group conversation" />
+                      ) : null}
+                      {unreadCount > 0 ? (
+                        <span className="grid min-h-5 min-w-5 shrink-0 place-items-center rounded-full bg-cyan-300 px-1.5 text-[10px] font-black text-[#07111f]">
+                          {unreadCount > 99 ? "99+" : unreadCount}
+                        </span>
                       ) : null}
                     </span>
                     <span className="mt-1 block truncate text-xs text-slate-500">

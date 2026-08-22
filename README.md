@@ -7,11 +7,11 @@ Relay is a focused real-time chat experience for direct and group conversations.
 | Resource | Link |
 | --- | --- |
 | Repository | <https://github.com/mrakib007/chat-application> |
-| Landing page | To be added after deployment: `/` |
-| Chat workspace | To be added after deployment: `/chat` |
+| Landing page | Pending deployment origin: `${NEXT_PUBLIC_SITE_URL}/` |
+| Chat workspace | Pending deployment origin: `${NEXT_PUBLIC_SITE_URL}/chat` |
 | Supplied API Swagger | <https://frontend-task-chatapp.onrender.com/docs/> |
 
-The application is ready for deployment. The two hosted application URLs will replace the placeholders above after the deployment target is available.
+The application is release-ready locally. The two hosted application links remain pending until the deployment origin is supplied and verified; no placeholder hostname is being presented as a live URL.
 
 ## What is included
 
@@ -23,9 +23,11 @@ The application is ready for deployment. The two hosted application URLs will re
 - Group creation with a name and at least two additional participants.
 - Message history with loading, empty, error, retry, and older-message states.
 - Enter-to-send composer with Shift+Enter for a newline and local whitespace validation.
+- Mobile list/thread navigation, per-conversation unread counts, polite incoming-message announcements, and keyboard-safe conversation dialogs.
 - Socket.IO live message and conversation updates without a refresh.
 - Attention-aware scrolling: new messages do not force the user away from older content, and older-message loading preserves the viewport.
-- Focused unit tests for API normalization, auth, validation, cache synchronization, socket behavior, and scroll behavior.
+- Interactive landing-page reading-mode demo for simulating incoming messages while reading earlier content.
+- Focused unit tests plus mocked Playwright smoke tests for API normalization, auth, validation, cache synchronization, socket behavior, scroll behavior, and core browser flows.
 
 ## Tech stack
 
@@ -36,6 +38,7 @@ The application is ready for deployment. The two hosted application URLs will re
 - Tailwind CSS 4
 - Lucide React icons
 - Vitest
+- Playwright
 
 ## Run locally
 
@@ -58,6 +61,7 @@ Create `.env.local` when overriding the supplied defaults:
 ```bash
 NEXT_PUBLIC_API_URL=https://frontend-task-chatapp.onrender.com/api
 NEXT_PUBLIC_SOCKET_URL=https://frontend-task-chatapp.onrender.com
+NEXT_PUBLIC_SITE_URL=https://your-deployed-origin.example
 ```
 
 `NEXT_PUBLIC_API_URL` defaults to the supplied REST base URL. `NEXT_PUBLIC_SOCKET_URL` is optional; when omitted, the socket origin is derived from the REST URL by removing `/api`. Environment files are ignored and must never contain committed tokens.
@@ -68,10 +72,12 @@ NEXT_PUBLIC_SOCKET_URL=https://frontend-task-chatapp.onrender.com
 npm test
 npm run lint
 npm run build
+npm run test:e2e
 npm start
 ```
 
 The production server started by `npm start` serves the build created by `npm run build`.
+The browser suite starts its own production server on port `3100`; install its local browser once with `npx playwright install chromium`.
 
 ## Deploy on Vercel
 
@@ -82,11 +88,12 @@ The production server started by `npm start` serves the build created by `npm ru
    ```bash
    NEXT_PUBLIC_API_URL=https://frontend-task-chatapp.onrender.com/api
    NEXT_PUBLIC_SOCKET_URL=https://frontend-task-chatapp.onrender.com
+   NEXT_PUBLIC_SITE_URL=https://your-deployed-origin.example
    ```
 
 4. Deploy with the default build command, `npm run build`.
 5. Verify `/`, `/login`, and `/chat` on the deployed origin. Use two authenticated sessions to verify that a message sent in one session appears in the other without a refresh.
-6. Replace the two placeholder application links in the submission table with the deployed origin and its `/chat` route.
+6. Set `NEXT_PUBLIC_SITE_URL` to the deployed origin and replace the pending application links in the submission table with the verified `/` and `/chat` URLs.
 
 No custom rewrites or server configuration are required for this Next.js app.
 
@@ -103,6 +110,7 @@ features/
   auth/                       # login UI and validation
   chat/                       # workspace, dialogs, messages, scroll logic
   marketing/                 # landing page sections and preview
+    AttentionAwareDemo.tsx   # interactive reading-mode proof
 hooks/useChatSocket.ts        # auth-aware socket lifecycle
 lib/                          # session, socket, and API error helpers
 redux/
@@ -160,22 +168,22 @@ These inconsistencies are handled at the API boundary and documented rather than
 
 The landing page uses an ink/navy base with electric cyan activity accents, lime status cues, and warm fuchsia/amber details. The visual language is intentionally closer to a calm communication tool than a generic SaaS dashboard.
 
-The headline, “Keep the signal. Lose the scramble.”, leads into a real product preview showing a conversation, live state, typing state, and a pause control. The page then explains the three product promises—direct rooms, group energy, and live signal—before showing the attention-aware scrolling behavior that matters most in a chat product.
+The headline, “Keep the signal. Lose the scramble.”, leads into a real product preview showing a conversation, live state, typing state, and a pause control. The page then explains the three product promises—direct rooms, group energy, and live signal—before letting visitors simulate a new message while reading earlier content and jump back to the latest message.
 
-The chat workspace prioritizes the active conversation on desktop and remains usable at narrow widths. Message arrival is conditional on scroll position: users at the bottom see the latest content, while users reading older messages keep their place and receive a “jump to latest” affordance.
+The chat workspace prioritizes the active conversation on desktop and uses a list-then-thread model on narrow screens. Message arrival is conditional on scroll position: users at the bottom see the latest content, while users reading older messages keep their place, receive a polite announcement, and get a count-aware “jump to latest” affordance.
 
 ## Testing and manual review
 
-The latest verified landing-page commit passed:
+The latest verified local handoff passed:
 
 ```text
-35 tests passed
+41 unit tests passed
+6 Playwright Chromium smoke tests passed with mocked REST and Socket.IO behavior
 ESLint passed
 Next.js production build passed
-git diff --check passed
 ```
 
-The browser smoke check confirmed the landing content, the `/chat` workspace link, and the pause/play state of the interactive preview. Earlier live checks covered login, protected REST requests, direct and group creation, history, message sending, Socket.IO handshake, and a two-client `message:new` flow.
+The browser smoke checks confirm landing reading mode, login validation, protected redirects, mobile list/thread navigation, dialog Escape/focus behavior, failed-send draft preservation, direct/group creation, and participant selection semantics. Real deployment verification still needs the deployed origin and two approved disposable accounts.
 
 ## AI assistance and manual decisions
 
@@ -188,19 +196,20 @@ Manual engineering decisions and checks included:
 - Verifying the REST/Socket.IO identifier mismatch (`_id` versus `id`) and the inconsistent cursor behavior.
 - Keeping whitespace validation and attention-aware scrolling as explicit product rules.
 - Reviewing the responsive landing structure, reduced-motion CSS, interactive preview control, and auth redirects in a browser.
-- Running tests, lint, and a production build before each phase was committed.
+- Running unit tests, lint, a production build, and mocked browser smoke tests before handoff.
 
 ## Known limitations and next improvements
 
-With more time, I would:
+The remaining release gates are:
 
 - Deploy the app and add the real landing and chat URLs above.
-- Add end-to-end browser coverage for login, direct chat, group creation, reconnect, and scroll preservation.
+- Verify two-session messaging, reconnect behavior, Socket.IO updates, and the hosted environment with disposable accounts.
+- Expand Playwright coverage for reconnect, scroll preservation, duplicate events, and older-history pagination.
 - Resolve or replace the backend's unreliable message cursor contract.
 - Add full group administration UI for participants, admins, rename, and leave actions.
-- Add per-conversation unread counts and stronger reconnect reconciliation.
+- Add stronger reconnect reconciliation once the backend contract is available.
 - Move authentication to secure server-managed cookies with refresh handling.
-- Add monitoring, request tracing, and a small error-reporting boundary for production.
+- Add monitoring and request tracing for production operations.
 
 ## Brief summary
 

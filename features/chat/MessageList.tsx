@@ -1,9 +1,11 @@
 "use client";
 
 import { ArrowDown, LoaderCircle, RefreshCw } from "lucide-react";
+import { Fragment } from "react";
 import type { Conversation, Message } from "../../types/domain";
 import { getApiErrorMessage } from "../../lib/apiError";
 import { MessageBubble } from "./MessageBubble";
+import { formatMessageDate, isSameCalendarDay } from "./chatPresentation";
 
 type MessageListProps = {
   messages: Message[];
@@ -16,7 +18,8 @@ type MessageListProps = {
   hasMore: boolean;
   isLoadingOlder: boolean;
   olderError: string | null;
-  showNewMessages: boolean;
+  newMessageCount: number;
+  liveAnnouncement: string;
   onRetry: () => void;
   onLoadOlder: () => void;
   onScroll: () => void;
@@ -34,14 +37,27 @@ export function MessageList({
   hasMore,
   isLoadingOlder,
   olderError,
-  showNewMessages,
+  newMessageCount,
+  liveAnnouncement,
   onRetry,
   onLoadOlder,
   onScroll,
   onJumpToLatest,
 }: MessageListProps) {
+  const newMessageLabel = `${newMessageCount} new message${newMessageCount === 1 ? "" : "s"}`;
+
   return (
-    <div ref={scrollRef} onScroll={onScroll} className="relative min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8">
+    <div
+      ref={scrollRef}
+      onScroll={onScroll}
+      role="log"
+      aria-label="Conversation messages"
+      aria-live="off"
+      className="relative min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8"
+    >
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement}
+      </p>
       {isLoading ? <MessageListSkeleton /> : null}
 
       {isError ? (
@@ -91,29 +107,42 @@ export function MessageList({
             <p className="pb-2 text-center text-[11px] text-amber-200/80">{olderError}</p>
           ) : null}
 
-          {messages.map((message) => {
+          {messages.map((message, index) => {
             const isOwnMessage = message.senderId === currentUserId;
             const sender = conversation.participants?.find(({ id }) => id === message.senderId) ?? conversation.participant;
+            const previousMessage = messages[index - 1];
+            const startsNewDay = !previousMessage || !isSameCalendarDay(previousMessage.createdAt, message.createdAt);
             return (
-              <MessageBubble
-                key={message.id}
-                message={message}
-                isOwnMessage={isOwnMessage}
-                senderName={isOwnMessage ? "You" : sender?.name ?? "Participant"}
-              />
+              <Fragment key={message.id}>
+                {startsNewDay ? (
+                  <div className="flex items-center gap-3 py-2" role="separator" aria-label={formatMessageDate(message.createdAt)}>
+                    <span className="h-px flex-1 bg-white/[0.08]" />
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
+                      {formatMessageDate(message.createdAt)}
+                    </span>
+                    <span className="h-px flex-1 bg-white/[0.08]" />
+                  </div>
+                ) : null}
+                <MessageBubble
+                  message={message}
+                  isOwnMessage={isOwnMessage}
+                  senderName={isOwnMessage ? "You" : sender?.name ?? "Participant"}
+                />
+              </Fragment>
             );
           })}
         </div>
       ) : null}
 
-      {showNewMessages ? (
+      {newMessageCount > 0 ? (
         <button
           type="button"
           onClick={onJumpToLatest}
+          aria-label={`${newMessageLabel}. Jump to latest message`}
           className="sticky bottom-3 left-1/2 mt-4 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-200/30 bg-[#0b1a2d] px-4 py-2 text-xs font-bold text-cyan-100 shadow-xl shadow-black/20 transition hover:border-cyan-200/60 focus:outline-none focus:ring-4 focus:ring-cyan-300/20"
         >
           <ArrowDown size={13} />
-          New message
+          {newMessageLabel}
         </button>
       ) : null}
     </div>

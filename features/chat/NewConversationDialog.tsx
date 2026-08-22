@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, LoaderCircle, Search, UserPlus, Users, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   useCreateGroupMutation,
   useSearchUsersQuery,
@@ -35,6 +35,10 @@ export function NewConversationDialog({
   const [formErrors, setFormErrors] = useState<{ name?: string; participants?: string }>({});
   const [startConversation, startState] = useStartConversationMutation();
   const [createGroup, groupState] = useCreateGroupMutation();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const previouslyFocusedElementRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
 
   const shouldSearch = open && debouncedSearch.trim().length >= 2;
   const searchState = useSearchUsersQuery(
@@ -44,6 +48,24 @@ export function NewConversationDialog({
   const users = (searchState.data ?? []).filter((user) => user.id !== currentUserId);
   const isSubmitting = startState.isLoading || groupState.isLoading;
 
+  const resetForm = useCallback(() => {
+    setMode("direct");
+    setSearchTerm("");
+    setDebouncedSearch("");
+    setGroupName("");
+    setSelectedUsers([]);
+    setFormErrors({});
+  }, []);
+
+  const handleClose = useCallback(() => {
+    resetForm();
+    onCloseRef.current();
+  }, [resetForm]);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       setDebouncedSearch(searchTerm);
@@ -52,21 +74,52 @@ export function NewConversationDialog({
     return () => window.clearTimeout(timeoutId);
   }, [searchTerm]);
 
+  useEffect(() => {
+    if (!open) return;
+
+    previouslyFocusedElementRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusTimeoutId = window.setTimeout(() => searchInputRef.current?.focus(), 0);
+    const focusableSelector =
+      'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+
+    function handleDialogKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        handleClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+
+      const focusableElements = Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector));
+      if (focusableElements.length === 0) return;
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const activeElement = document.activeElement;
+
+      if (event.shiftKey && (activeElement === firstElement || !dialog.contains(activeElement))) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && (activeElement === lastElement || !dialog.contains(activeElement))) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleDialogKeyDown);
+    return () => {
+      window.clearTimeout(focusTimeoutId);
+      document.removeEventListener("keydown", handleDialogKeyDown);
+      previouslyFocusedElementRef.current?.focus();
+      previouslyFocusedElementRef.current = null;
+    };
+  }, [handleClose, open]);
+
   if (!open) return null;
-
-  function resetForm() {
-    setMode("direct");
-    setSearchTerm("");
-    setDebouncedSearch("");
-    setGroupName("");
-    setSelectedUsers([]);
-    setFormErrors({});
-  }
-
-  function handleClose() {
-    resetForm();
-    onClose();
-  }
 
   async function handleDirectStart(user: User) {
     if (isSubmitting) return;
@@ -113,6 +166,7 @@ export function NewConversationDialog({
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-[#020914]/80 p-4 backdrop-blur-sm">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-conversation-title"
@@ -139,6 +193,7 @@ export function NewConversationDialog({
           <button
             type="button"
             onClick={() => setMode("direct")}
+            aria-pressed={mode === "direct"}
             className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-cyan-300/30 ${mode === "direct" ? "bg-cyan-300 text-[#07111f]" : "bg-white/[0.04] text-slate-400 hover:text-white"}`}
           >
             <UserPlus size={16} />
@@ -147,6 +202,7 @@ export function NewConversationDialog({
           <button
             type="button"
             onClick={() => setMode("group")}
+            aria-pressed={mode === "group"}
             className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-cyan-300/30 ${mode === "group" ? "bg-cyan-300 text-[#07111f]" : "bg-white/[0.04] text-slate-400 hover:text-white"}`}
           >
             <Users size={16} />
@@ -183,9 +239,9 @@ export function NewConversationDialog({
             <input
               id="user-search"
               value={searchTerm}
+              ref={searchInputRef}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Try Ada or +1555..."
-              autoFocus
               className="h-12 w-full rounded-xl border border-white/10 bg-[#071525] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/60 focus:ring-4 focus:ring-cyan-300/10"
             />
           </div>
@@ -234,11 +290,13 @@ export function NewConversationDialog({
                   const isSelected = selectedUsers.some((selected) => selected.id === user.id);
                   return (
                     <button
-                      type="button"
-                      key={user.id}
-                      onClick={() => (mode === "direct" ? void handleDirectStart(user) : toggleUser(user))}
-                      disabled={isSubmitting}
-                      className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-cyan-200/30 hover:bg-cyan-300/[0.06] disabled:cursor-wait disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-cyan-300/30"
+                  type="button"
+                  key={user.id}
+                  onClick={() => (mode === "direct" ? void handleDirectStart(user) : toggleUser(user))}
+                  disabled={isSubmitting}
+                  aria-pressed={mode === "group" ? isSelected : undefined}
+                  aria-label={`${user.name}${mode === "group" && isSelected ? ", selected" : ""}`}
+                  className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-cyan-200/30 hover:bg-cyan-300/[0.06] disabled:cursor-wait disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-cyan-300/30"
                     >
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-fuchsia-200 to-cyan-200 text-xs font-black text-[#07111f]">
                         {user.name.slice(0, 2).toUpperCase()}

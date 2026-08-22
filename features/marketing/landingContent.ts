@@ -37,3 +37,33 @@ export function getPreviewMotionClass(isPaused: boolean): string {
     ? "[animation-play-state:paused]"
     : "animate-[relay-float_8s_ease-in-out_infinite]";
 }
+
+export type ReadingDemoState = {
+  isReadingOlder: boolean;
+  unreadCount: number;
+};
+
+export type ReadingDemoAction = "read-earlier" | "receive" | "jump";
+
+export function getNextReadingDemoState(
+  state: ReadingDemoState,
+  action: ReadingDemoAction,
+): ReadingDemoState {
+  switch (action) {
+    case "read-earlier":
+      return { ...state, isReadingOlder: true };
+    case "receive":
+      return {
+        isReadingOlder: state.isReadingOlder,
+        unreadCount: state.isReadingOlder ? state.unreadCount + 1 : 0,
+      };
+    case "jump":
+      return { isReadingOlder: false, unreadCount: 0 };
+  }
+}
+
+export function getReadingDemoAnnouncement(state: ReadingDemoState): string {
+  if (state.unreadCount === 1) return "1 new message while reading earlier content.";
+  if (state.unreadCount > 1) return `${state.unreadCount} new messages while reading earlier content.`;
+  return state.isReadingOlder ? "Reading earlier messages." : "At the latest message.";
+}

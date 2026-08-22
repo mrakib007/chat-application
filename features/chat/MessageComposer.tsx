@@ -1,9 +1,9 @@
 "use client";
 
 import { LoaderCircle, Send } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getApiErrorMessage } from "../../lib/apiError";
-import { validateMessageText } from "./messageValidation";
+import { canSubmitMessage, validateMessageText } from "./messageValidation";
 
 type MessageComposerProps = {
   isSending: boolean;
@@ -14,6 +14,17 @@ type MessageComposerProps = {
 export function MessageComposer({ isSending, error, onSend }: MessageComposerProps) {
   const [draft, setDraft] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const maxHeight = 144;
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
+    textarea.style.overflowY = textarea.scrollHeight > maxHeight ? "auto" : "hidden";
+  }, [draft]);
 
   async function submit() {
     const messageError = validateMessageText(draft);
@@ -36,6 +47,7 @@ export function MessageComposer({ isSending, error, onSend }: MessageComposerPro
   }
 
   const errorMessage = validationError ?? (error ? getApiErrorMessage(error, "Message could not be sent.") : null);
+  const canSend = canSubmitMessage(draft, isSending);
 
   return (
     <div className="border-t border-white/10 bg-[#081628]/80 px-5 py-4 sm:px-8">
@@ -46,6 +58,7 @@ export function MessageComposer({ isSending, error, onSend }: MessageComposerPro
           </label>
           <textarea
             id="message-composer"
+            ref={textareaRef}
             value={draft}
             onChange={(event) => {
               setDraft(event.target.value);
@@ -55,12 +68,14 @@ export function MessageComposer({ isSending, error, onSend }: MessageComposerPro
             placeholder="Write a message..."
             rows={1}
             disabled={isSending}
+            aria-invalid={Boolean(errorMessage)}
+            aria-describedby="message-composer-feedback"
             className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-slate-600 disabled:cursor-wait disabled:opacity-60"
           />
           <button
             type="button"
             onClick={() => void submit()}
-            disabled={isSending}
+            disabled={!canSend}
             aria-label="Send message"
             className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-300 text-[#07111f] transition hover:bg-cyan-200 disabled:cursor-wait disabled:opacity-60 focus:outline-none focus:ring-4 focus:ring-cyan-300/20"
           >
@@ -68,7 +83,11 @@ export function MessageComposer({ isSending, error, onSend }: MessageComposerPro
           </button>
         </div>
         <div className="mt-2 flex min-h-4 items-center justify-between gap-3 px-1">
-          <p role={errorMessage ? "alert" : undefined} className={`text-[11px] ${errorMessage ? "text-rose-200" : "text-slate-600"}`}>
+          <p
+            id="message-composer-feedback"
+            role={errorMessage ? "alert" : undefined}
+            className={`text-[11px] ${errorMessage ? "text-rose-200" : "text-slate-600"}`}
+          >
             {errorMessage ?? "Enter to send · Shift + Enter for a new line"}
           </p>
           <p className="hidden text-[11px] text-slate-600 sm:block">Messages are sent securely.</p>

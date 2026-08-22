@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#07111F"/>
+  <circle cx="1000" cy="100" r="260" fill="#67E8F9" fill-opacity=".12"/>
+  <circle cx="190" cy="570" r="220" fill="#F0ABFC" fill-opacity=".08"/>
+  <rect x="714" y="112" width="350" height="382" rx="34" fill="#0B1A2D" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="2"/>
+  <rect x="742" y="150" width="184" height="18" rx="9" fill="#F8FAFC" fill-opacity=".9"/>
+  <rect x="742" y="198" width="232" height="74" rx="22" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="2"/>
+  <rect x="820" y="300" width="216" height="74" rx="22" fill="#67E8F9"/>
+  <rect x="742" y="402" width="260" height="54" rx="18" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="2"/>
+  <text x="94" y="240" fill="#67E8F9" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="5">RELAY</text>
+  <text x="90" y="322" fill="#F8FAFC" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="700" letter-spacing="-3">Keep the signal.</text>
+  <text x="94" y="382" fill="#BAE6FD" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700" letter-spacing="-2">Lose the scramble.</text>
+  <text x="96" y="450" fill="#94A3B8" font-family="Arial, Helvetica, sans-serif" font-size="23">Direct rooms, group energy, live by default.</text>
+</svg>

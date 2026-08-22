@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Conversation } from "../../types/domain";
 import {
+  formatMessageDate,
+  formatMessageDateTime,
   getConversationInitials,
   getConversationTitle,
+  isSameCalendarDay,
 } from "./chatPresentation";
 
 describe("chat presentation helpers", () => {
@@ -26,5 +29,12 @@ describe("chat presentation helpers", () => {
       getConversationTitle({ id: "group-1", type: "group", name: "Project Team" }, "user-1"),
     ).toBe("Project Team");
     expect(getConversationInitials({ id: "group-1", type: "group" }, "user-1")).toBe("GR");
+  });
+
+  it("groups messages by their local calendar day and exposes accessible timestamps", () => {
+    expect(isSameCalendarDay("2026-08-22T09:00:00.000Z", "2026-08-22T15:00:00.000Z")).toBe(true);
+    expect(isSameCalendarDay("2026-08-22T09:00:00.000Z", "2026-08-23T09:00:00.000Z")).toBe(false);
+    expect(formatMessageDate("2026-08-22T09:00:00.000Z")).toContain("2026");
+    expect(formatMessageDateTime("2026-08-22T09:00:00.000Z")).toContain("2026");
   });
 });

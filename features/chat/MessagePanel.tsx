@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getApiErrorMessage } from "../../lib/apiError";
 import {
   useGetMessagesQuery,
@@ -33,7 +33,7 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
   const [olderError, setOlderError] = useState<string | null>(null);
   const [paginationExhausted, setPaginationExhausted] = useState(false);
   const [unreadMessageCount, setUnreadMessageCount] = useState(0);
-  const [lastSeenIncomingId, setLastSeenIncomingId] = useState<string | null>(null);
+  const lastProcessedIncomingIdRef = useRef<string | null>(null);
   const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
 
   const currentMessages = page?.messages ?? EMPTY_MESSAGES;
@@ -48,14 +48,23 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
   });
   const hasMore = Boolean(page?.hasMore && !paginationExhausted);
 
+  useEffect(() => {
+    if (!incomingMessage || incomingMessage.conversationId !== conversation.id) return;
+    if (incomingMessage.senderId === currentUserId) return;
+    if (lastProcessedIncomingIdRef.current === incomingMessage.id) return;
+
+    lastProcessedIncomingIdRef.current = incomingMessage.id;
+    const timeoutId = window.setTimeout(() => {
+      if (!isAtBottom()) setUnreadMessageCount((count) => count + 1);
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [conversation.id, currentUserId, incomingMessage, isAtBottom]);
+
   const handleScroll = useCallback(() => {
     if (!isAtBottom()) return;
 
     setUnreadMessageCount(0);
-    if (incomingMessage?.conversationId === conversation.id) {
-      setLastSeenIncomingId(incomingMessage.id);
-    }
-  }, [conversation.id, incomingMessage, isAtBottom]);
+  }, [isAtBottom]);
 
   async function handleLoadOlder() {
     if (!hasMore || isLoading || olderState.isFetching || !currentMessages.length) return;
@@ -112,16 +121,13 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
     } else {
       setUnreadMessageCount((count) => count + 1);
     }
-
   }
 
-  const hasUnreadIncomingMessage = Boolean(
-    incomingMessage &&
-      incomingMessage.conversationId === conversation.id &&
-      incomingMessage.senderId !== currentUserId &&
-      incomingMessage.id !== lastSeenIncomingId &&
-      !isAtBottom(),
-  );
+  const liveAnnouncement = incomingMessage && incomingMessage.conversationId === conversation.id && incomingMessage.senderId !== currentUserId
+    ? `New message from ${getMessageSenderName(conversation, incomingMessage.senderId)}${incomingMessage.text.trim() ? `: ${incomingMessage.text.trim()}` : ""}`
+    : "";
+
+  const newMessageCount = unreadMessageCount;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -137,20 +143,26 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
           hasMore={hasMore}
           isLoadingOlder={olderState.isFetching || olderState.isLoading || (isFetching && !isLoading)}
           olderError={olderError}
-          showNewMessages={unreadMessageCount > 0 || hasUnreadIncomingMessage}
+          newMessageCount={newMessageCount}
+          liveAnnouncement={liveAnnouncement}
           onRetry={() => void refetch()}
           onLoadOlder={() => void handleLoadOlder()}
           onScroll={handleScroll}
           onJumpToLatest={() => {
             setUnreadMessageCount(0);
-            if (incomingMessage?.conversationId === conversation.id) {
-              setLastSeenIncomingId(incomingMessage.id);
-            }
             scrollToLatest("smooth");
           }}
         />
       </div>
       <MessageComposer isSending={sendState.isLoading} error={sendState.error} onSend={handleSend} />
     </div>
+  );
+}
+
+function getMessageSenderName(conversation: Conversation, senderId: string): string {
+  return (
+    conversation.participants?.find(({ id }) => id === senderId)?.name ??
+    (conversation.participant?.id === senderId ? conversation.participant.name : undefined) ??
+    "Participant"
   );
 }

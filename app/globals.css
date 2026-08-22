@@ -1,8 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #07111f;
-  --foreground: #f8fafc;
+  --relay-ink: #07111f;
+  --relay-deep: #020914;
+  --relay-panel: #0b1a2d;
+  --relay-panel-muted: #081628;
+  --relay-input: #071525;
+  --relay-cyan: #67e8f9;
+  --relay-foreground: #f8fafc;
+  --relay-muted: #94a3b8;
+  --relay-border: rgba(255, 255, 255, 0.1);
+  --background: var(--relay-ink);
+  --foreground: var(--relay-foreground);
 }
 
 @theme inline {
@@ -18,13 +27,20 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+button,
+a,
+textarea,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 ::selection {
-  background: rgba(103, 232, 249, 0.28);
-  color: #f8fafc;
+  background: color-mix(in srgb, var(--relay-cyan) 28%, transparent);
+  color: var(--relay-foreground);
 }
 
 @keyframes relay-float {

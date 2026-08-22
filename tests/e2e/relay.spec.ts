@@ -1,0 +1,241 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const sessionKey = "chat-application.session";
+const currentUser = {
+  id: "user-1",
+  name: "Ada Lovelace",
+  phone: "+15550000001",
+};
+const grace = {
+  id: "user-2",
+  name: "Grace Hopper",
+  phone: "+15550000002",
+};
+const ada = {
+  id: "user-3",
+  name: "Alan Turing",
+  phone: "+15550000003",
+};
+
+type MockChatApi = {
+  failNextSend: () => void;
+};
+
+async function mockChatApi(page: Page): Promise<MockChatApi> {
+  let shouldFailNextSend = false;
+  const directConversation = {
+    id: "conversation-1",
+    type: "direct",
+    participant: grace,
+    lastMessage: {
+      id: "message-1",
+      conversationId: "conversation-1",
+      senderId: grace.id,
+      text: "The first draft is ready.",
+      createdAt: "2026-08-22T09:00:00.000Z",
+    },
+  };
+  const messages = [
+    {
+      id: "message-1",
+      conversationId: "conversation-1",
+      senderId: grace.id,
+      text: "The first draft is ready.",
+      createdAt: "2026-08-22T09:00:00.000Z",
+    },
+  ];
+  const conversations: Record<string, unknown>[] = [directConversation];
+
+  await page.routeWebSocket(/socket\.io/, (socket) => {
+    socket.close();
+  });
+  await page.route("**/socket.io/**", (route) => route.abort());
+  await page.route("**/api/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const method = request.method();
+
+    if (url.pathname === "/api/conversations" && method === "GET") {
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(conversations),
+      });
+      return;
+    }
+
+    if (url.pathname === "/api/conversations" && method === "POST") {
+      const body = JSON.parse(request.postData() ?? "{}") as { userId?: string };
+      const participant = body.userId === ada.id ? ada : grace;
+      const conversation = {
+        id: `conversation-${participant.id}`,
+        type: "direct",
+        participant,
+      };
+      if (!conversations.some(({ id }) => id === conversation.id)) conversations.push(conversation);
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify(conversation) });
+      return;
+    }
+
+    if (url.pathname === "/api/conversations/group" && method === "POST") {
+      const conversation = {
+        id: "conversation-group-1",
+        type: "group",
+        name: "Launch room",
+        participants: [grace, ada],
+      };
+      if (!conversations.some(({ id }) => id === conversation.id)) conversations.push(conversation);
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify(conversation) });
+      return;
+    }
+
+    if (url.pathname.endsWith("/messages") && method === "GET") {
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ messages, hasMore: false }),
+      });
+      return;
+    }
+
+    if (url.pathname === "/api/messages" && method === "POST") {
+      if (shouldFailNextSend) {
+        shouldFailNextSend = false;
+        await route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ message: "The mock send failed." }),
+        });
+        return;
+      }
+
+      const body = JSON.parse(request.postData() ?? "{}") as { conversationId?: string; text?: string };
+      const message = {
+        id: `message-${Date.now()}`,
+        conversationId: body.conversationId ?? "conversation-1",
+        senderId: currentUser.id,
+        text: body.text ?? "",
+        createdAt: "2026-08-22T10:00:00.000Z",
+      };
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify(message) });
+      return;
+    }
+
+    if (url.pathname === "/api/users/search" && method === "GET") {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify([ada, grace]) });
+      return;
+    }
+
+    await route.continue();
+  });
+
+  return {
+    failNextSend: () => {
+      shouldFailNextSend = true;
+    },
+  };
+}
+
+async function seedSession(page: Page) {
+  await page.addInitScript(
+    ({ key, user }) => {
+      window.sessionStorage.setItem(
+        key,
+        JSON.stringify({ token: "browser-smoke-token", user }),
+      );
+    },
+    { key: sessionKey, user: currentUser },
+  );
+}
+
+test("landing page demonstrates attention-aware reading mode", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: /Keep the signal/ })).toBeVisible();
+  await page.getByRole("button", { name: "Read earlier" }).click();
+  await page.getByRole("button", { name: "Simulate incoming message" }).click();
+  await expect(page.getByRole("button", { name: /1 new message/ })).toBeVisible();
+
+  await page.getByRole("button", { name: /1 new message/ }).click();
+  await expect(page.getByText("At the latest", { exact: true })).toBeVisible();
+});
+
+test("landing page stays usable across target widths and reduced motion", async ({ page }) => {
+  for (const width of [375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /Keep the signal/ })).toBeVisible();
+    const fitsViewport = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    expect(fitsViewport).toBe(true);
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Pause preview" })).toBeVisible();
+});
+
+test("login validates required fields in the browser", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Continue to Relay" }).click();
+
+  await expect(page.getByText("Enter a phone number.")).toBeVisible();
+  await expect(page.getByText("Enter your name.")).toBeVisible();
+});
+
+test("protected chat redirects unauthenticated visitors", async ({ page }) => {
+  await page.goto("/chat");
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("chat supports mocked mobile navigation, dialog keyboard behavior, and failed sends", async ({ page }) => {
+  const mock = await mockChatApi(page);
+  await seedSession(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/chat");
+
+  await expect(page.getByText("Conversations", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /Grace Hopper/ }).click();
+  await expect(page.getByRole("button", { name: "Back to conversations" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Grace Hopper" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Back to conversations" }).click();
+  await expect(page.getByText("Conversations", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /^New$/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Search by name or phone" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  mock.failNextSend();
+  await page.getByRole("button", { name: /Grace Hopper/ }).click();
+  const composer = page.getByRole("textbox", { name: "Write a message" });
+  await composer.fill("Keep this draft");
+  await composer.press("Enter");
+  await expect(page.locator("#message-composer-feedback")).toContainText("The mock send failed.");
+  await expect(composer).toHaveValue("Keep this draft");
+});
+
+test("chat creates direct and group conversations through the accessible dialog", async ({ page }) => {
+  await mockChatApi(page);
+  await seedSession(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/chat");
+
+  await page.getByRole("button", { name: /^New$/ }).click();
+  await page.getByRole("textbox", { name: "Search by name or phone" }).fill("Alan");
+  await expect(page.getByRole("button", { name: "Alan Turing" })).toBeVisible();
+  await page.getByRole("button", { name: "Alan Turing" }).click();
+  await expect(page.getByRole("heading", { name: "Alan Turing" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Back to conversations" }).click();
+  await page.getByRole("button", { name: /^New$/ }).click();
+  await page.getByRole("button", { name: "Group chat" }).click();
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("textbox", { name: "Group name" }).fill("Launch room");
+  await page.getByRole("textbox", { name: "Search by name or phone" }).fill("team");
+  await expect(dialog.getByRole("button", { name: "Alan Turing" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Alan Turing" }).click();
+  await dialog.getByRole("button", { name: "Grace Hopper" }).click();
+  await expect(dialog.getByRole("button", { name: /Alan Turing, selected/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByRole("button", { name: /Grace Hopper, selected/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expect(page.getByRole("heading", { name: "Launch room" })).toBeVisible();
+});
