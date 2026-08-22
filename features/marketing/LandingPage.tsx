@@ -15,20 +15,20 @@ export default function LandingPage() {
 
         <LandingNav />
 
-        <section className="mx-auto grid max-w-7xl items-center gap-16 px-6 pb-28 pt-16 lg:grid-cols-[0.92fr_1.08fr] lg:px-10 lg:pb-36 lg:pt-24">
-          <div>
+        <section className="relay-hero mx-auto grid min-w-0 max-w-7xl items-center gap-12 px-6 pb-20 pt-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:px-10 lg:pb-24 lg:pt-16 xl:gap-16 xl:pb-28 xl:pt-20">
+          <div className="min-w-0">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/[0.06] px-3 py-1.5 text-xs font-semibold text-cyan-100">
               <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,0.9)]" />
               A calmer way to stay close
             </div>
-            <h1 className="mt-7 max-w-2xl text-6xl font-semibold leading-[0.95] tracking-[-0.075em] text-white sm:text-8xl">
+            <h1 className="relay-hero-title mt-7 max-w-2xl text-6xl font-semibold leading-[0.95] tracking-[-0.075em] text-white sm:text-8xl">
               Keep the signal.
               <span className="block text-cyan-200">Lose the scramble.</span>
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-400 sm:text-xl">
+            <p className="relay-hero-copy mt-7 max-w-xl text-lg leading-8 text-slate-400 sm:text-xl">
               Relay is a real-time chat space for the conversations that deserve your full attention—direct, group, and always in reach.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <div className="relay-hero-actions mt-9 flex flex-col gap-3 sm:flex-row">
               <Link href="/login" className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-cyan-300 px-6 text-sm font-bold text-[var(--relay-ink)] shadow-xl shadow-cyan-300/10 transition hover:-translate-y-0.5 hover:bg-cyan-200 focus:outline-none focus:ring-4 focus:ring-cyan-300/20">
                 Start a conversation
                 <MoveRight size={17} />
@@ -38,13 +38,13 @@ export default function LandingPage() {
                 <ArrowDownRight size={16} />
               </a>
             </div>
-            <p className="mt-4 text-sm text-slate-500">
+            <p className="relay-hero-session mt-4 text-sm text-slate-500">
               Already have a session?{" "}
               <Link href="/chat" className="font-semibold text-cyan-200 transition hover:text-cyan-100 focus:outline-none focus:ring-4 focus:ring-cyan-300/15">
                 Open the workspace <ArrowUpRight className="ml-1 inline-block" size={14} />
               </Link>
             </p>
-            <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-slate-500">
+            <div className="relay-hero-benefits mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-slate-500">
               <span className="inline-flex items-center gap-2"><Check size={14} className="text-lime-300" /> No separate sign-up</span>
               <span className="inline-flex items-center gap-2"><Check size={14} className="text-lime-300" /> Direct + group rooms</span>
               <span className="inline-flex items-center gap-2"><Check size={14} className="text-lime-300" /> Live by default</span>

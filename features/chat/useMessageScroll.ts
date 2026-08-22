@@ -63,6 +63,14 @@ export function useMessageScroll({
 
     scrollToLatestElement(element, behavior);
     shouldFollowLatestRef.current = true;
+
+    // A send can resolve before RTK Query has committed the new bubble. Run
+    // once after that render so the target includes the message just sent.
+    requestAnimationFrame(() => {
+      if (scrollRef.current === element) {
+        scrollToLatestElement(element, behavior);
+      }
+    });
   }
 
   return { scrollRef, isAtBottom, scrollToLatest };

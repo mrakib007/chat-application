@@ -59,6 +59,7 @@ async function mockChatApi(page: Page, options: { paginated?: boolean } = {}): P
     createdAt: `2026-08-21T09:${String(index).padStart(2, "0")}:00.000Z`,
   }));
   const conversations: Record<string, unknown>[] = [directConversation];
+  const sentMessages: Record<string, unknown>[] = [];
 
   await page.routeWebSocket(/socket\.io/, (socket) => {
     socket.close();
@@ -107,10 +108,11 @@ async function mockChatApi(page: Page, options: { paginated?: boolean } = {}): P
       if (options.paginated && before) {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
+      const latestMessages = [...sentMessages, ...(options.paginated ? initialPageMessages : messages)];
       await route.fulfill({
         contentType: "application/json",
         body: JSON.stringify({
-          messages: options.paginated ? (before ? olderPageMessages : initialPageMessages) : messages,
+          messages: before ? olderPageMessages : latestMessages,
           hasMore: options.paginated ? !before : false,
         }),
       });
@@ -136,6 +138,7 @@ async function mockChatApi(page: Page, options: { paginated?: boolean } = {}): P
         text: body.text ?? "",
         createdAt: "2026-08-22T10:00:00.000Z",
       };
+      sentMessages.unshift(message);
       await route.fulfill({ contentType: "application/json", body: JSON.stringify(message) });
       return;
     }
@@ -191,6 +194,28 @@ test("landing page stays usable across target widths and reduced motion", async 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await expect(page.getByRole("button", { name: "Pause preview" })).toBeVisible();
+});
+
+test("landing hero stays contained at laptop viewport heights", async ({ page }) => {
+  for (const [width, height] of [[1024, 768], [1280, 720], [1366, 768], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+
+    const heroMetrics = await page.locator("main > div > section").first().evaluate((section) => {
+      const sectionRect = section.getBoundingClientRect();
+      const contentBottom = Math.max(
+        ...Array.from(section.children).map((child) => child.getBoundingClientRect().bottom),
+      );
+      return {
+        viewportHeight: window.innerHeight,
+        sectionBottom: sectionRect.bottom,
+        contentBottom,
+      };
+    });
+
+    expect(heroMetrics.contentBottom).toBeLessThanOrEqual(heroMetrics.viewportHeight + 8);
+    expect(heroMetrics.sectionBottom).toBeGreaterThanOrEqual(heroMetrics.contentBottom);
+  }
 });
 
 test("landing navigation stays pinned and clears the header on section jumps", async ({ page }) => {
@@ -297,6 +322,48 @@ test("short conversation history stays anchored above the composer", async ({ pa
   });
 
   expect(messageGap).toBeLessThan(96);
+});
+
+test("sending a new message keeps the conversation at the latest message", async ({ page }) => {
+  await mockChatApi(page, { paginated: true });
+  await seedSession(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/chat");
+
+  const messageLog = page.getByRole("log", { name: "Conversation messages" });
+  await expect(messageLog.getByText("Initial message 1", { exact: true })).toBeVisible();
+
+  const composer = page.getByRole("textbox", { name: "Write a message" });
+  await composer.fill("This should stay in view.");
+  await composer.press("Enter");
+  await expect(messageLog.getByText("This should stay in view.", { exact: true })).toBeVisible();
+
+  await expect.poll(async () => messageLog.evaluate((element) => (
+    element.scrollTop + element.clientHeight >= element.scrollHeight - 4
+  ))).toBe(true);
+});
+
+test("sending from older history returns the user to the sent message", async ({ page }) => {
+  await mockChatApi(page, { paginated: true });
+  await seedSession(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/chat");
+
+  const messageLog = page.getByRole("log", { name: "Conversation messages" });
+  await expect(messageLog.getByText("Initial message 1", { exact: true })).toBeVisible();
+  await messageLog.evaluate((element) => {
+    element.scrollTop = 120;
+    element.dispatchEvent(new Event("scroll", { bubbles: true }));
+  });
+
+  const composer = page.getByRole("textbox", { name: "Write a message" });
+  await composer.fill("A sent message should be visible now.");
+  await composer.press("Enter");
+  await expect(messageLog.getByText("A sent message should be visible now.", { exact: true })).toBeVisible();
+
+  await expect.poll(async () => messageLog.evaluate((element) => (
+    element.scrollTop + element.clientHeight >= element.scrollHeight - 4
+  ))).toBe(true);
 });
 
 test("chat appearance is customizable, emoji-ready, and conversation-scoped", async ({ page }) => {

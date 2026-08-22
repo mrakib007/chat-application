@@ -48,6 +48,42 @@ html {
   scroll-padding-top: var(--relay-nav-height);
 }
 
+.relay-hero > * {
+  min-width: 0;
+}
+
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .relay-hero {
+    gap: 2.5rem;
+    padding-bottom: 3.5rem;
+    padding-top: 2.5rem;
+  }
+
+  .relay-hero-title {
+    margin-top: 1.25rem;
+    font-size: clamp(3.75rem, 5.3vw, 4.5rem);
+    line-height: 0.9;
+  }
+
+  .relay-hero-copy {
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.75rem;
+  }
+
+  .relay-hero-actions {
+    margin-top: 1.5rem;
+  }
+
+  .relay-hero-session {
+    margin-top: 0.75rem;
+  }
+
+  .relay-hero-benefits {
+    margin-top: 1.5rem;
+  }
+}
+
 ::selection {
   background: color-mix(in srgb, var(--relay-cyan) 28%, transparent);
   color: var(--relay-foreground);

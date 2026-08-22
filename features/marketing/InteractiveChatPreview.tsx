@@ -8,7 +8,7 @@ export function InteractiveChatPreview() {
   const [isPaused, setIsPaused] = useState(false);
 
   return (
-    <div className="relative mx-auto w-full max-w-[38rem]">
+    <div className="relay-hero-preview relative mx-auto min-w-0 w-full max-w-[38rem] pb-5">
       <div className="absolute -left-8 top-16 hidden h-24 w-24 rounded-full bg-cyan-300/20 blur-3xl sm:block" />
       <div className="absolute -right-8 bottom-10 h-32 w-32 rounded-full bg-fuchsia-400/10 blur-3xl" />
 
@@ -66,7 +66,7 @@ export function InteractiveChatPreview() {
         type="button"
         aria-pressed={isPaused}
         onClick={() => setIsPaused((paused) => !paused)}
-        className="absolute -bottom-5 right-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--relay-panel)] px-4 py-2.5 text-xs font-semibold text-slate-300 shadow-xl shadow-black/20 transition hover:border-cyan-200/40 hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-300/15"
+        className="absolute bottom-0 right-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--relay-panel)] px-4 py-2.5 text-xs font-semibold text-slate-300 shadow-xl shadow-black/20 transition hover:border-cyan-200/40 hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-300/15"
       >
         {isPaused ? <Play size={13} /> : <Pause size={13} />}
         {isPaused ? "Play preview" : "Pause preview"}

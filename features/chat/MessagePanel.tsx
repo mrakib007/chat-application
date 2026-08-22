@@ -134,11 +134,9 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage, app
       text,
     }).unwrap();
 
-    if (isAtBottom()) {
-      scrollToLatest("smooth");
-    } else {
-      setUnreadMessageCount((count) => count + 1);
-    }
+    // Sending is an explicit request to continue at the newest point, even
+    // when the user had scrolled back through older history first.
+    scrollToLatest("auto");
   }
 
   const liveAnnouncement = incomingMessage && incomingMessage.conversationId === conversation.id && incomingMessage.senderId !== currentUserId
