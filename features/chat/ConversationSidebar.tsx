@@ -38,7 +38,7 @@ export function ConversationSidebar({
 }: ConversationSidebarProps) {
   return (
     <aside className="flex min-h-0 flex-col border-b border-white/10 bg-[#0a1728]/70 lg:w-[22rem] lg:border-b-0 lg:border-r">
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+      <div className="flex min-h-16 items-center justify-between border-b border-white/10 px-5 py-3">
         <div>
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold text-white">Conversations</p>

@@ -232,6 +232,42 @@ test("protected chat redirects unauthenticated visitors", async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test("chat uses the viewport as its app shell", async ({ page }) => {
+  await mockChatApi(page);
+  await seedSession(page);
+
+  for (const [width, height] of [[375, 812], [1280, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/chat");
+
+    if (width < 1024) {
+      await page.getByRole("button", { name: /Grace Hopper/ }).click();
+    }
+
+    await expect(page.getByRole("heading", { name: "Grace Hopper" })).toBeVisible();
+    const metrics = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      const shell = main?.firstElementChild;
+      const shellRect = shell?.getBoundingClientRect();
+      return {
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        documentScrollHeight: document.documentElement.scrollHeight,
+        shellTop: shellRect?.top ?? -1,
+        shellLeft: shellRect?.left ?? -1,
+        shellWidth: shellRect?.width ?? 0,
+        shellHeight: shellRect?.height ?? 0,
+      };
+    });
+
+    expect(metrics.documentScrollHeight).toBe(metrics.viewportHeight);
+    expect(metrics.shellTop).toBe(0);
+    expect(metrics.shellLeft).toBe(0);
+    expect(metrics.shellWidth).toBe(metrics.viewportWidth);
+    expect(metrics.shellHeight).toBe(metrics.viewportHeight);
+  }
+});
+
 test("chat supports mocked mobile navigation, dialog keyboard behavior, and failed sends", async ({ page }) => {
   const mock = await mockChatApi(page);
   await seedSession(page);

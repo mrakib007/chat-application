@@ -38,9 +38,9 @@ export default function ChatGate() {
   }
 
   return (
-    <main className="min-h-screen bg-[#07111f] px-6 py-8 text-slate-100">
-      <div className="mx-auto flex h-[calc(100vh-4rem)] min-h-0 max-w-6xl flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.05] shadow-2xl shadow-black/20">
-        <header className="flex items-center justify-between border-b border-white/10 px-6 py-5 sm:px-8">
+    <main className="h-[100dvh] overflow-hidden bg-[#07111f] text-slate-100">
+      <div className="flex h-full min-h-0 w-full flex-col overflow-hidden border border-white/10 bg-white/[0.05] shadow-2xl shadow-black/20">
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cyan-300 text-[#07111f]">
               <MessageCircle size={20} strokeWidth={2.5} />
