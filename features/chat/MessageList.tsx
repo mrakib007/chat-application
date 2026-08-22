@@ -68,7 +68,7 @@ export function MessageList({
       aria-label="Conversation messages"
       aria-live="off"
       aria-busy={isLoadingOlder}
-      className="relative min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-8"
+      className="relative min-h-0 flex-1 overscroll-contain overflow-y-auto bg-[radial-gradient(circle_at_50%_0%,rgba(103,232,249,0.06),transparent_38%),linear-gradient(180deg,rgba(11,26,45,0.72),rgba(7,17,31,0.98))] px-5 py-5 sm:px-8"
     >
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
@@ -104,9 +104,9 @@ export function MessageList({
       ) : null}
 
       {!isLoading && !isError && messages.length > 0 ? (
-        <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
           {hasMore ? (
-            <div className="flex flex-col items-center gap-2 pb-2">
+            <div className="flex shrink-0 flex-col items-center gap-2 pb-4">
               {isLoadingOlder ? (
                 <div role="status" aria-live="polite" className="inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/[0.06] px-3 py-2 text-xs font-semibold text-cyan-100">
                   <LoaderCircle size={13} className="animate-spin" aria-hidden="true" />
@@ -125,33 +125,35 @@ export function MessageList({
               {olderError ? <p role="alert" className="max-w-sm text-center text-[11px] text-amber-200/80">{olderError}</p> : null}
             </div>
           ) : olderError ? (
-            <p className="pb-2 text-center text-[11px] text-amber-200/80">{olderError}</p>
+            <p className="shrink-0 pb-4 text-center text-[11px] text-amber-200/80">{olderError}</p>
           ) : null}
 
-          {messages.map((message, index) => {
-            const isOwnMessage = message.senderId === currentUserId;
-            const sender = conversation.participants?.find(({ id }) => id === message.senderId) ?? conversation.participant;
-            const previousMessage = messages[index - 1];
-            const startsNewDay = !previousMessage || !isSameCalendarDay(previousMessage.createdAt, message.createdAt);
-            return (
-              <Fragment key={message.id}>
-                {startsNewDay ? (
-                  <div className="flex items-center gap-3 py-2" role="separator" aria-label={formatMessageDate(message.createdAt)}>
-                    <span className="h-px flex-1 bg-white/[0.08]" />
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
-                      {formatMessageDate(message.createdAt)}
-                    </span>
-                    <span className="h-px flex-1 bg-white/[0.08]" />
-                  </div>
-                ) : null}
-                <MessageBubble
-                  message={message}
-                  isOwnMessage={isOwnMessage}
-                  senderName={isOwnMessage ? "You" : sender?.name ?? "Participant"}
-                />
-              </Fragment>
-            );
-          })}
+          <div className="flex min-h-0 flex-1 flex-col justify-end gap-4">
+            {messages.map((message, index) => {
+              const isOwnMessage = message.senderId === currentUserId;
+              const sender = conversation.participants?.find(({ id }) => id === message.senderId) ?? conversation.participant;
+              const previousMessage = messages[index - 1];
+              const startsNewDay = !previousMessage || !isSameCalendarDay(previousMessage.createdAt, message.createdAt);
+              return (
+                <Fragment key={message.id}>
+                  {startsNewDay ? (
+                    <div className="flex items-center gap-3 py-2" role="separator" aria-label={formatMessageDate(message.createdAt)}>
+                      <span className="h-px flex-1 bg-white/[0.08]" />
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
+                        {formatMessageDate(message.createdAt)}
+                      </span>
+                      <span className="h-px flex-1 bg-white/[0.08]" />
+                    </div>
+                  ) : null}
+                  <MessageBubble
+                    message={message}
+                    isOwnMessage={isOwnMessage}
+                    senderName={isOwnMessage ? "You" : sender?.name ?? "Participant"}
+                  />
+                </Fragment>
+              );
+            })}
+          </div>
         </div>
       ) : null}
 

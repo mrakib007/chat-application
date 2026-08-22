@@ -50,7 +50,7 @@ export function MessageComposer({ isSending, error, onSend }: MessageComposerPro
   const canSend = canSubmitMessage(draft, isSending);
 
   return (
-    <div className="border-t border-white/10 bg-[#081628]/80 px-5 py-4 sm:px-8">
+    <div className="shrink-0 border-t border-white/10 bg-[#081628]/95 px-4 py-3 backdrop-blur-xl sm:px-8 sm:py-4">
       <div className="mx-auto max-w-3xl">
         <div className="flex items-end gap-3 rounded-2xl border border-white/10 bg-[#07111f] p-2 transition focus-within:border-cyan-200/40 focus-within:ring-4 focus-within:ring-cyan-300/10">
           <label htmlFor="message-composer" className="sr-only">

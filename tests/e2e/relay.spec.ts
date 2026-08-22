@@ -268,6 +268,24 @@ test("chat uses the viewport as its app shell", async ({ page }) => {
   }
 });
 
+test("short conversation history stays anchored above the composer", async ({ page }) => {
+  await mockChatApi(page);
+  await seedSession(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/chat");
+
+  const messageLog = page.getByRole("log", { name: "Conversation messages" });
+  await expect(messageLog.getByText("The first draft is ready.", { exact: true })).toBeVisible();
+  const messageGap = await messageLog.evaluate((element) => {
+    const latestMessage = element.querySelector("article:last-of-type");
+    if (!latestMessage) return Number.POSITIVE_INFINITY;
+
+    return element.getBoundingClientRect().bottom - latestMessage.getBoundingClientRect().bottom;
+  });
+
+  expect(messageGap).toBeLessThan(96);
+});
+
 test("chat supports mocked mobile navigation, dialog keyboard behavior, and failed sends", async ({ page }) => {
   const mock = await mockChatApi(page);
   await seedSession(page);
