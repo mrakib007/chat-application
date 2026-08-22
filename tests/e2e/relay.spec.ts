@@ -193,6 +193,32 @@ test("landing page stays usable across target widths and reduced motion", async 
   await expect(page.getByRole("button", { name: "Pause preview" })).toBeVisible();
 });
 
+test("landing navigation stays pinned and clears the header on section jumps", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto("/");
+
+  const navigation = page.getByRole("navigation");
+  await expect(navigation).toHaveCSS("position", "sticky");
+  await expect(navigation).toHaveCSS("top", "0px");
+  await expect(navigation).toHaveAttribute("data-scrolled", "false");
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(navigation).toHaveAttribute("data-scrolled", "true");
+  const pinnedNavigation = await navigation.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { top: rect.top, bottom: rect.bottom };
+  });
+  expect(pinnedNavigation.top).toBeGreaterThanOrEqual(0);
+
+  await page.getByRole("link", { name: "The detail" }).click();
+  await expect(page).toHaveURL(/#details$/);
+  await expect.poll(async () => page.evaluate(() => {
+    const navigationRect = document.querySelector("nav")?.getBoundingClientRect();
+    const sectionRect = document.querySelector("#details")?.getBoundingClientRect();
+    return (sectionRect?.top ?? 0) - (navigationRect?.bottom ?? 0);
+  })).toBeGreaterThanOrEqual(-1);
+});
+
 test("login validates required fields in the browser", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Continue to Relay" }).click();

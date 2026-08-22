@@ -4,31 +4,16 @@ import { FeatureSection } from "./FeatureSection";
 import { landingFeatureCards } from "./landingContent";
 import { AttentionAwareDemo } from "./AttentionAwareDemo";
 import { InteractiveChatPreview } from "./InteractiveChatPreview";
+import { LandingNav } from "./LandingNav";
 
 export default function LandingPage() {
   return (
-    <main className="overflow-hidden bg-[var(--relay-ink)] text-slate-100">
+    <main className="overflow-x-clip bg-[var(--relay-ink)] text-slate-100">
       <div className="relative isolate">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_14%,rgba(103,232,249,0.14),transparent_27%),radial-gradient(circle_at_10%_26%,rgba(244,114,182,0.1),transparent_22%)]" />
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] bg-[linear-gradient(180deg,rgba(7,17,31,0)_0%,#07111f_88%)]" />
 
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
-          <Link href="/" className="group inline-flex items-center gap-3 focus:outline-none focus:ring-4 focus:ring-cyan-300/15">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cyan-300 text-[var(--relay-ink)] shadow-lg shadow-cyan-300/10 transition group-hover:rotate-[-6deg]">
-              <MessageCircle size={20} strokeWidth={2.5} />
-            </span>
-            <span className="text-lg font-semibold tracking-[-0.03em] text-white">Relay</span>
-          </Link>
-          <div className="hidden items-center gap-8 text-sm text-slate-500 md:flex">
-            <a href="#feel" className="transition hover:text-white">The feel</a>
-            <a href="#details" className="transition hover:text-white">The detail</a>
-            <a href="#built-for" className="transition hover:text-white">Built for now</a>
-          </div>
-          <Link href="/login" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-semibold text-slate-200 transition hover:border-cyan-200/40 hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-300/15">
-            Open Relay
-            <ArrowUpRight size={15} />
-          </Link>
-        </nav>
+        <LandingNav />
 
         <section className="mx-auto grid max-w-7xl items-center gap-16 px-6 pb-28 pt-16 lg:grid-cols-[0.92fr_1.08fr] lg:px-10 lg:pb-36 lg:pt-24">
           <div>
@@ -75,8 +60,6 @@ export default function LandingPage() {
             <span className="py-3 sm:pl-8">No forced scroll</span>
           </div>
         </div>
-      </div>
-
       <section id="feel" className="mx-auto max-w-7xl scroll-mt-8 px-6 py-28 lg:px-10 lg:py-40">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200/70">The feel</p>
@@ -130,6 +113,7 @@ export default function LandingPage() {
         <span>Relay / conversation, without the distance.</span>
         <span>Designed for attention. Built for real time.</span>
       </footer>
+      </div>
     </main>
   );
 }
