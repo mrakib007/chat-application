@@ -13,6 +13,17 @@ export type ApiMessage = {
   createdAt: string;
 };
 
+export type ApiMessagePreview = {
+  _id?: string;
+  id?: string;
+  conversation?: string;
+  conversationId?: string;
+  sender?: string;
+  senderId?: string;
+  text?: string;
+  createdAt?: string;
+};
+
 export type ApiMessagePageResponse = {
   messages: ApiMessage[];
   hasMore: boolean;
@@ -23,7 +34,7 @@ export type ApiConversationListItem = {
   _id: string;
   type: "direct" | "group";
   name?: string;
-  lastMessage?: ApiMessage | Record<string, never>;
+  lastMessage?: ApiMessage | ApiMessagePreview | Record<string, never>;
   updatedAt?: string;
   participant?: ApiUser;
   participants?: ApiUser[];

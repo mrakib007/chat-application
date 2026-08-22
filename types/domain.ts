@@ -13,6 +13,14 @@ export type Message = {
   createdAt: string;
 };
 
+export type MessagePreview = {
+  id?: string;
+  conversationId?: string;
+  senderId?: string;
+  text: string;
+  createdAt?: string;
+};
+
 export type Conversation = {
   id: string;
   type: "direct" | "group";
@@ -20,7 +28,7 @@ export type Conversation = {
   participantIds?: string[];
   participant?: User;
   participants?: User[];
-  lastMessage?: Message | null;
+  lastMessage?: MessagePreview | null;
   createdBy?: string;
   adminIds?: string[];
   createdAt?: string;

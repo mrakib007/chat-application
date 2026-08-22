@@ -12,7 +12,13 @@ import type {
   SendMessageRequest,
   StartConversationRequest,
 } from "../../types/api";
-import type { Conversation, Message, MessagePage, User } from "../../types/domain";
+import type {
+  Conversation,
+  Message,
+  MessagePage,
+  MessagePreview,
+  User,
+} from "../../types/domain";
 
 type RecordValue = Record<string, unknown>;
 
@@ -70,6 +76,30 @@ function normalizeMessage(value: unknown): Message | null {
     text: requiredString(value.text, "message text"),
     createdAt: requiredString(value.createdAt, "message createdAt"),
   };
+}
+
+function normalizeMessagePreview(value: unknown): MessagePreview | null {
+  if (!isRecord(value) || Object.keys(value).length === 0) {
+    return null;
+  }
+
+  const text = optionalString(value.text);
+  if (!text) {
+    return null;
+  }
+
+  const preview: MessagePreview = { text };
+  const id = optionalString(value.id ?? value._id);
+  const conversationId = optionalString(value.conversationId ?? value.conversation);
+  const senderId = optionalString(value.senderId ?? value.sender);
+  const createdAt = optionalString(value.createdAt);
+
+  if (id) preview.id = id;
+  if (conversationId) preview.conversationId = conversationId;
+  if (senderId) preview.senderId = senderId;
+  if (createdAt) preview.createdAt = createdAt;
+
+  return preview;
 }
 
 export function normalizeMessageResponse(response: unknown): Message {
@@ -139,7 +169,7 @@ function normalizeConversation(value: unknown): Conversation {
   }
 
   if (value.lastMessage !== undefined) {
-    conversation.lastMessage = normalizeMessage(value.lastMessage);
+    conversation.lastMessage = normalizeMessagePreview(value.lastMessage);
   }
 
   return conversation;

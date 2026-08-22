@@ -62,6 +62,36 @@ describe("chatApi", () => {
     });
   });
 
+  it("keeps a partial conversation message preview without requiring a message id", () => {
+    expect(
+      normalizeConversationListResponse({
+        data: [
+          {
+            _id: "conversation-4",
+            type: "direct",
+            lastMessage: {
+              text: "The preview does not include a message id.",
+              createdAt: "2026-08-22T03:21:32.032Z",
+            },
+            participant: {
+              _id: "user-4",
+              name: "Grace Hopper",
+              phone: "+15550000004",
+            },
+          },
+        ],
+      }),
+    ).toMatchObject([
+      {
+        id: "conversation-4",
+        lastMessage: {
+          text: "The preview does not include a message id.",
+          createdAt: "2026-08-22T03:21:32.032Z",
+        },
+      },
+    ]);
+  });
+
   it("normalizes direct-create and group responses into one model", () => {
     expect(
       normalizeConversationResponse({
