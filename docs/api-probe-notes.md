@@ -24,6 +24,7 @@ I used a disposable phone number and a temporary bearer token to exercise the co
 12. An invalid conversation id produced `500` while fetching history; this is documented as an API inconsistency rather than hidden by the frontend.
 13. The working health route is `/health` at the host root; `/api/health` returned `404`.
 14. Socket.IO is hosted at the root origin and expects `{ auth: { token } }` during connection.
+15. Message history is returned newest-first. The documented `before` cursor did not paginate reliably during probing: an oldest message id returned the same page, while an ISO timestamp produced a server error.
 
 ## Frontend decisions derived from the probe
 
@@ -34,3 +35,4 @@ I used a disposable phone number and a temporary bearer token to exercise the co
 - Reject blank message text locally before calling the API.
 - Treat unknown backend error bodies defensively and show a safe generic message when needed.
 - Use entity-specific RTK Query tags so a new message can update one conversation without invalidating unrelated data.
+- Reverse history pages for chronological rendering, use the oldest known message id as the cursor, deduplicate by message id, and stop pagination when the API returns no progress.

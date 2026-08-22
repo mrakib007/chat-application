@@ -1,0 +1,138 @@
+"use client";
+
+import { useCallback, useMemo, useRef, useState } from "react";
+import { getApiErrorMessage } from "../../lib/apiError";
+import {
+  useGetMessagesQuery,
+  useLazyGetMessagesQuery,
+  useSendMessageMutation,
+} from "../../redux/api/chatApi";
+import type { Conversation, Message } from "../../types/domain";
+import { MessageComposer } from "./MessageComposer";
+import { MessageList } from "./MessageList";
+import { preserveScrollAfterPrepend } from "./messageScroll";
+import { useMessageScroll } from "./useMessageScroll";
+
+const MESSAGE_PAGE_LIMIT = 30;
+const EMPTY_MESSAGES: Message[] = [];
+
+type MessagePanelProps = {
+  conversation: Conversation;
+  currentUserId: string;
+};
+
+export function MessagePanel({ conversation, currentUserId }: MessagePanelProps) {
+  const { data: page, isLoading, isFetching, isError, error, refetch } = useGetMessagesQuery({
+    conversationId: conversation.id,
+    limit: MESSAGE_PAGE_LIMIT,
+  });
+  const [fetchOlderMessages, olderState] = useLazyGetMessagesQuery();
+  const [sendMessage, sendState] = useSendMessageMutation();
+  const [olderMessages, setOlderMessages] = useState<Message[]>([]);
+  const [olderError, setOlderError] = useState<string | null>(null);
+  const [paginationExhausted, setPaginationExhausted] = useState(false);
+  const [unreadMessageCount, setUnreadMessageCount] = useState(0);
+  const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
+
+  const currentMessages = page?.messages ?? EMPTY_MESSAGES;
+  const messages = useMemo(
+    () => [...olderMessages, ...currentMessages.slice().reverse()],
+    [currentMessages, olderMessages],
+  );
+  const { scrollRef, isAtBottom, scrollToLatest } = useMessageScroll({
+    conversationKey: conversation.id,
+    messageCount: messages.length,
+    isLoading,
+  });
+  const hasMore = Boolean(page?.hasMore && !paginationExhausted);
+
+  const handleScroll = useCallback(() => {
+    if (isAtBottom()) setUnreadMessageCount(0);
+  }, [isAtBottom]);
+
+  async function handleLoadOlder() {
+    if (!hasMore || isLoading || olderState.isFetching || !currentMessages.length) return;
+
+    const element = scrollRef.current;
+    previousScrollRef.current = element
+      ? { height: element.scrollHeight, top: element.scrollTop }
+      : null;
+    setOlderError(null);
+
+    const oldestKnownMessage = olderMessages[0] ?? currentMessages[currentMessages.length - 1];
+    if (!oldestKnownMessage) return;
+
+    try {
+      const olderPage = await fetchOlderMessages({
+        conversationId: conversation.id,
+        limit: MESSAGE_PAGE_LIMIT,
+        before: oldestKnownMessage.id,
+      }).unwrap();
+      const existingIds = new Set(messages.map(({ id }) => id));
+      const newMessages = olderPage.messages
+        .slice()
+        .reverse()
+        .filter(({ id }) => !existingIds.has(id));
+
+      if (newMessages.length === 0) {
+        setPaginationExhausted(true);
+        setOlderError("The API did not return any older messages for this cursor.");
+        return;
+      }
+
+      setOlderMessages((current) => [...newMessages, ...current]);
+      if (!olderPage.hasMore) setPaginationExhausted(true);
+      requestAnimationFrame(() => {
+        const latestElement = scrollRef.current;
+        const previous = previousScrollRef.current;
+        if (latestElement && previous) {
+          preserveScrollAfterPrepend(latestElement, previous.height, previous.top);
+        }
+      });
+    } catch (loadError) {
+      setOlderError(getApiErrorMessage(loadError, "Older messages could not be loaded."));
+    }
+  }
+
+  async function handleSend(text: string) {
+    await sendMessage({
+      conversationId: conversation.id,
+      text,
+    }).unwrap();
+
+    if (isAtBottom()) {
+      scrollToLatest("smooth");
+    } else {
+      setUnreadMessageCount((count) => count + 1);
+    }
+
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <MessageList
+          messages={messages}
+          conversation={conversation}
+          currentUserId={currentUserId}
+          scrollRef={scrollRef}
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+          hasMore={hasMore}
+          isLoadingOlder={olderState.isFetching || olderState.isLoading || (isFetching && !isLoading)}
+          olderError={olderError}
+          showNewMessages={unreadMessageCount > 0}
+          onRetry={() => void refetch()}
+          onLoadOlder={() => void handleLoadOlder()}
+          onScroll={handleScroll}
+          onJumpToLatest={() => {
+            setUnreadMessageCount(0);
+            scrollToLatest("smooth");
+          }}
+        />
+      </div>
+      <MessageComposer isSending={sendState.isLoading} error={sendState.error} onSend={handleSend} />
+    </div>
+  );
+}

@@ -208,6 +208,10 @@ Observed populated response:
 }
 ```
 
+The live API currently returns messages newest-first. The client reverses the page for chronological display and inserts newly sent messages at the newest end of the cached API page.
+
+The `before` cursor is documented by Swagger but its behavior is inconsistent in the current deployment: probing with the oldest message `_id` returned the same page rather than an older page, while passing an ISO timestamp produced a server error. The client sends the oldest known message id, deduplicates every page by message id, and stops offering the control when a cursor returns no new messages.
+
 ### `POST /messages`
 
 Sends a message to a direct or group conversation.

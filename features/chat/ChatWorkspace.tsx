@@ -1,19 +1,19 @@
 "use client";
 
-import { ArrowUpRight, LoaderCircle, MessageCircle, Users } from "lucide-react";
+import { LoaderCircle, MessageCircle, Users } from "lucide-react";
 import { useState } from "react";
 import { useGetConversationsQuery } from "../../redux/api/chatApi";
 import type { Conversation } from "../../types/domain";
 import { ConversationSidebar } from "./ConversationSidebar";
 import { getConversationInitials, getConversationTitle } from "./chatPresentation";
+import { MessagePanel } from "./MessagePanel";
 import { NewConversationDialog } from "./NewConversationDialog";
 
 type ChatWorkspaceProps = {
   currentUserId: string;
-  currentUserName: string;
 };
 
-export default function ChatWorkspace({ currentUserId, currentUserName }: ChatWorkspaceProps) {
+export default function ChatWorkspace({ currentUserId }: ChatWorkspaceProps) {
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const {
@@ -76,22 +76,7 @@ export default function ChatWorkspace({ currentUserId, currentUserName }: ChatWo
                 </span>
               </header>
 
-              <div className="grid flex-1 place-items-center p-8 text-center">
-                <div className="max-w-sm">
-                  <span className="mx-auto grid h-16 w-16 place-items-center rounded-[1.5rem] border border-cyan-300/20 bg-cyan-300/[0.08] text-cyan-200 shadow-[0_0_40px_rgba(103,232,249,0.08)]">
-                    <MessageCircle size={27} />
-                  </span>
-                  <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200/70">Conversation selected</p>
-                  <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white">A clear place for the next message.</h2>
-                  <p className="mt-4 text-sm leading-6 text-slate-500">
-                    Hi {currentUserName}. Message history and the composer are the next layer; this workspace already knows where they belong.
-                  </p>
-                  <div className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-slate-400">
-                    <ArrowUpRight size={14} className="text-cyan-200" />
-                    Real-time delivery follows the message layer
-                  </div>
-                </div>
-              </div>
+              <MessagePanel key={selectedConversation.id} conversation={selectedConversation} currentUserId={currentUserId} />
             </>
           ) : isLoading ? (
             <div className="grid flex-1 place-items-center text-slate-500">

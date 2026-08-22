@@ -13,6 +13,12 @@ export type ApiMessage = {
   createdAt: string;
 };
 
+export type ApiMessagePageResponse = {
+  messages: ApiMessage[];
+  hasMore: boolean;
+  before?: string;
+};
+
 export type ApiConversationListItem = {
   _id: string;
   type: "direct" | "group";
@@ -58,4 +64,15 @@ export type CreateGroupRequest = {
 
 export type SearchUsersRequest = {
   q: string;
+};
+
+export type GetMessagesRequest = {
+  conversationId: string;
+  limit?: number;
+  before?: string;
+};
+
+export type SendMessageRequest = {
+  conversationId: string;
+  text: string;
 };

@@ -4,6 +4,7 @@ import {
   normalizeConversationListResponse,
   normalizeConversationResponse,
   normalizeMessageResponse,
+  normalizeMessagePageResponse,
   normalizeUserResponse,
 } from "./chatApi";
 
@@ -13,6 +14,8 @@ describe("chatApi", () => {
     expect(chatApi.endpoints.searchUsers).toBeDefined();
     expect(chatApi.endpoints.startConversation).toBeDefined();
     expect(chatApi.endpoints.createGroup).toBeDefined();
+    expect(chatApi.endpoints.getMessages).toBeDefined();
+    expect(chatApi.endpoints.sendMessage).toBeDefined();
   });
 
   it("normalizes user and conversation list responses", () => {
@@ -113,6 +116,34 @@ describe("chatApi", () => {
       senderId: "user-1",
       text: "Hello",
       createdAt: "2026-08-22T02:21:32.032Z",
+    });
+  });
+
+  it("normalizes a paginated message response", () => {
+    expect(
+      normalizeMessagePageResponse({
+        messages: [
+          {
+            _id: "message-1",
+            conversation: "conversation-1",
+            sender: "user-1",
+            text: "Hello",
+            createdAt: "2026-08-22T02:21:32.032Z",
+          },
+        ],
+        hasMore: true,
+      }),
+    ).toEqual({
+      messages: [
+        {
+          id: "message-1",
+          conversationId: "conversation-1",
+          senderId: "user-1",
+          text: "Hello",
+          createdAt: "2026-08-22T02:21:32.032Z",
+        },
+      ],
+      hasMore: true,
     });
   });
 });

@@ -45,7 +45,7 @@ export default function ChatGate() {
             </span>
             <div>
               <p className="font-semibold tracking-tight text-white">Relay Chat</p>
-              <p className="text-xs text-slate-500">Authentication is ready</p>
+              <p className="text-xs text-slate-500">Conversation layer connected</p>
             </div>
           </div>
           <button
@@ -60,7 +60,6 @@ export default function ChatGate() {
 
         <ChatWorkspace
           currentUserId={user?.id ?? ""}
-          currentUserName={user?.name ?? "there"}
         />
       </div>
     </main>

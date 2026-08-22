@@ -1,0 +1,131 @@
+"use client";
+
+import { ArrowDown, LoaderCircle, RefreshCw } from "lucide-react";
+import type { Conversation, Message } from "../../types/domain";
+import { getApiErrorMessage } from "../../lib/apiError";
+import { MessageBubble } from "./MessageBubble";
+
+type MessageListProps = {
+  messages: Message[];
+  conversation: Conversation;
+  currentUserId: string;
+  scrollRef: React.RefObject<HTMLDivElement | null>;
+  isLoading: boolean;
+  isError: boolean;
+  error: unknown;
+  hasMore: boolean;
+  isLoadingOlder: boolean;
+  olderError: string | null;
+  showNewMessages: boolean;
+  onRetry: () => void;
+  onLoadOlder: () => void;
+  onScroll: () => void;
+  onJumpToLatest: () => void;
+};
+
+export function MessageList({
+  messages,
+  conversation,
+  currentUserId,
+  scrollRef,
+  isLoading,
+  isError,
+  error,
+  hasMore,
+  isLoadingOlder,
+  olderError,
+  showNewMessages,
+  onRetry,
+  onLoadOlder,
+  onScroll,
+  onJumpToLatest,
+}: MessageListProps) {
+  return (
+    <div ref={scrollRef} onScroll={onScroll} className="relative min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8">
+      {isLoading ? <MessageListSkeleton /> : null}
+
+      {isError ? (
+        <div className="grid min-h-full place-items-center py-12 text-center">
+          <div className="max-w-xs rounded-2xl border border-rose-300/20 bg-rose-300/[0.06] p-5">
+            <p className="text-sm font-semibold text-rose-100">Message history is unavailable.</p>
+            <p className="mt-2 text-xs leading-5 text-rose-100/60">
+              {getApiErrorMessage(error, "The conversation could not be loaded.")}
+            </p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-rose-100 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-200/40"
+            >
+              <RefreshCw size={13} />
+              Try again
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {!isLoading && !isError && messages.length === 0 ? (
+        <div className="grid min-h-full place-items-center py-12 text-center">
+          <div className="max-w-xs">
+            <p className="text-sm font-semibold text-white">No messages yet.</p>
+            <p className="mt-2 text-xs leading-5 text-slate-500">Send the first note and make this conversation yours.</p>
+          </div>
+        </div>
+      ) : null}
+
+      {!isLoading && !isError && messages.length > 0 ? (
+        <div className="mx-auto flex max-w-3xl flex-col gap-4">
+          {hasMore ? (
+            <div className="flex flex-col items-center gap-2 pb-2">
+              <button
+                type="button"
+                onClick={onLoadOlder}
+                disabled={isLoadingOlder}
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:border-cyan-200/30 hover:text-cyan-100 disabled:cursor-wait disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-cyan-300/30"
+              >
+                {isLoadingOlder ? <LoaderCircle size={13} className="animate-spin" /> : <ArrowDown size={13} />}
+                Load older messages
+              </button>
+              {olderError ? <p className="max-w-sm text-center text-[11px] text-amber-200/80">{olderError}</p> : null}
+            </div>
+          ) : olderError ? (
+            <p className="pb-2 text-center text-[11px] text-amber-200/80">{olderError}</p>
+          ) : null}
+
+          {messages.map((message) => {
+            const isOwnMessage = message.senderId === currentUserId;
+            const sender = conversation.participants?.find(({ id }) => id === message.senderId) ?? conversation.participant;
+            return (
+              <MessageBubble
+                key={message.id}
+                message={message}
+                isOwnMessage={isOwnMessage}
+                senderName={isOwnMessage ? "You" : sender?.name ?? "Participant"}
+              />
+            );
+          })}
+        </div>
+      ) : null}
+
+      {showNewMessages ? (
+        <button
+          type="button"
+          onClick={onJumpToLatest}
+          className="sticky bottom-3 left-1/2 mt-4 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-200/30 bg-[#0b1a2d] px-4 py-2 text-xs font-bold text-cyan-100 shadow-xl shadow-black/20 transition hover:border-cyan-200/60 focus:outline-none focus:ring-4 focus:ring-cyan-300/20"
+        >
+          <ArrowDown size={13} />
+          New message
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function MessageListSkeleton() {
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-5 py-12" aria-label="Loading message history">
+      <div className="h-16 w-2/3 animate-pulse rounded-2xl bg-white/[0.06]" />
+      <div className="ml-auto h-20 w-3/5 animate-pulse rounded-2xl bg-cyan-300/10" />
+      <div className="h-14 w-1/2 animate-pulse rounded-2xl bg-white/[0.06]" />
+    </div>
+  );
+}

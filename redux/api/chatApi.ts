@@ -4,12 +4,15 @@ import type {
   ApiDirectConversation,
   ApiGroupConversation,
   ApiMessage,
+  ApiMessagePageResponse,
   ApiUser,
   CreateGroupRequest,
+  GetMessagesRequest,
   SearchUsersRequest,
+  SendMessageRequest,
   StartConversationRequest,
 } from "../../types/api";
-import type { Conversation, Message, User } from "../../types/domain";
+import type { Conversation, Message, MessagePage, User } from "../../types/domain";
 
 type RecordValue = Record<string, unknown>;
 
@@ -76,6 +79,24 @@ export function normalizeMessageResponse(response: unknown): Message {
   }
 
   return message;
+}
+
+export function normalizeMessagePageResponse(response: unknown): MessagePage {
+  if (!isRecord(response) || !Array.isArray(response.messages)) {
+    throw new Error("The API did not return a message page.");
+  }
+
+  const page: MessagePage = {
+    messages: response.messages.map(normalizeMessageResponse),
+    hasMore: response.hasMore === true,
+  };
+  const before = optionalString(response.before);
+
+  if (before) {
+    page.before = before;
+  }
+
+  return page;
 }
 
 function normalizeConversation(value: unknown): Conversation {
@@ -204,6 +225,67 @@ export const chatApi = baseApi.injectEndpoints({
       transformResponse: normalizeConversationResponse,
       invalidatesTags: [{ type: "Conversations", id: "LIST" }],
     }),
+
+    getMessages: builder.query<MessagePage, GetMessagesRequest>({
+      query: ({ conversationId, limit, before }) => ({
+        url: `/conversations/${conversationId}/messages`,
+        method: "GET",
+        params: {
+          ...(limit ? { limit } : {}),
+          ...(before ? { before } : {}),
+        },
+      }),
+      transformResponse: normalizeMessagePageResponse,
+      providesTags: (result, _error, { conversationId }) => [
+        { type: "Messages", id: conversationId },
+        ...(result?.messages ?? []).map(({ id }) => ({ type: "Message" as const, id })),
+      ],
+    }),
+
+    sendMessage: builder.mutation<Message, SendMessageRequest>({
+      query: (body) => ({
+        url: "/messages",
+        method: "POST",
+        body,
+      }),
+      transformResponse: normalizeMessageResponse,
+      invalidatesTags: (_result, _error, { conversationId }) => [
+        { type: "Messages", id: conversationId },
+        { type: "Conversation", id: conversationId },
+        { type: "Conversations", id: "LIST" },
+      ],
+      onQueryStarted: async ({ conversationId }, { dispatch, queryFulfilled }) => {
+        try {
+          const { data: message } = await queryFulfilled;
+          dispatch(
+            chatApi.util.updateQueryData(
+              "getConversations",
+              undefined,
+              (draft) => {
+                const conversation = draft.find(({ id }) => id === conversationId);
+                if (conversation) {
+                  conversation.lastMessage = message;
+                  conversation.updatedAt = message.createdAt;
+                }
+              },
+            ),
+          );
+          dispatch(
+            chatApi.util.updateQueryData(
+              "getMessages",
+              { conversationId, limit: 30 },
+              (draft) => {
+                if (!draft.messages.some(({ id }) => id === message.id)) {
+                  draft.messages.unshift(message);
+                }
+              },
+            ),
+          );
+        } catch {
+          // The mutation hook exposes the error to the composer.
+        }
+      },
+    }),
   }),
 });
 
@@ -213,6 +295,16 @@ export const {
   useSearchUsersQuery,
   useStartConversationMutation,
   useCreateGroupMutation,
+  useGetMessagesQuery,
+  useLazyGetMessagesQuery,
+  useSendMessageMutation,
 } = chatApi;
 
-export type { ApiConversationListItem, ApiDirectConversation, ApiGroupConversation, ApiMessage, ApiUser };
+export type {
+  ApiConversationListItem,
+  ApiDirectConversation,
+  ApiGroupConversation,
+  ApiMessage,
+  ApiMessagePageResponse,
+  ApiUser,
+};
