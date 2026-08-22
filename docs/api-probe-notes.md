@@ -25,6 +25,7 @@ I used a disposable phone number and a temporary bearer token to exercise the co
 13. The working health route is `/health` at the host root; `/api/health` returned `404`.
 14. Socket.IO is hosted at the root origin and expects `{ auth: { token } }` during connection.
 15. Message history is returned newest-first. The documented `before` cursor did not paginate reliably during probing: an oldest message id returned the same page, while an ISO timestamp produced a server error.
+16. A two-client live probe confirmed that REST-created messages arrive through `message:new`. The event payload uses `id` (not `_id`) alongside `conversation`, `sender`, `text`, and `createdAt`.
 
 ## Frontend decisions derived from the probe
 
@@ -36,3 +37,4 @@ I used a disposable phone number and a temporary bearer token to exercise the co
 - Treat unknown backend error bodies defensively and show a safe generic message when needed.
 - Use entity-specific RTK Query tags so a new message can update one conversation without invalidating unrelated data.
 - Reverse history pages for chronological rendering, use the oldest known message id as the cursor, deduplicate by message id, and stop pagination when the API returns no progress.
+- Accept both REST `_id` and Socket.IO `id` message identifiers at the normalization boundary.

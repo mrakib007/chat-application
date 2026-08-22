@@ -7,12 +7,14 @@ import { clearSession } from "../../lib/session";
 import { baseApi } from "../../redux/api/baseApi";
 import { clearAuth } from "../../redux/features/authSlice";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import { useChatSocket } from "../../hooks/useChatSocket";
 import ChatWorkspace from "./ChatWorkspace";
 
 export default function ChatGate() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { isAuthenticated, isHydrated, user } = useAppSelector((state) => state.auth);
+  const { status: connectionStatus, lastMessage: incomingMessage } = useChatSocket();
 
   useEffect(() => {
     if (isHydrated && !isAuthenticated) {
@@ -60,6 +62,8 @@ export default function ChatGate() {
 
         <ChatWorkspace
           currentUserId={user?.id ?? ""}
+          incomingMessage={incomingMessage}
+          connectionStatus={connectionStatus}
         />
       </div>
     </main>

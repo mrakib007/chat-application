@@ -3,7 +3,8 @@
 import { LoaderCircle, MessageCircle, Users } from "lucide-react";
 import { useState } from "react";
 import { useGetConversationsQuery } from "../../redux/api/chatApi";
-import type { Conversation } from "../../types/domain";
+import type { Conversation, Message } from "../../types/domain";
+import type { ChatConnectionStatus } from "../../hooks/useChatSocket";
 import { ConversationSidebar } from "./ConversationSidebar";
 import { getConversationInitials, getConversationTitle } from "./chatPresentation";
 import { MessagePanel } from "./MessagePanel";
@@ -11,9 +12,11 @@ import { NewConversationDialog } from "./NewConversationDialog";
 
 type ChatWorkspaceProps = {
   currentUserId: string;
+  incomingMessage: Message | null;
+  connectionStatus: ChatConnectionStatus;
 };
 
-export default function ChatWorkspace({ currentUserId }: ChatWorkspaceProps) {
+export default function ChatWorkspace({ currentUserId, incomingMessage, connectionStatus }: ChatWorkspaceProps) {
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const {
@@ -70,13 +73,18 @@ export default function ChatWorkspace({ currentUserId }: ChatWorkspaceProps) {
                     {selectedConversation.type === "group" ? "Group conversation" : "Direct conversation"}
                   </p>
                 </div>
-                <span className="ml-auto hidden items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.06] px-3 py-1.5 text-[11px] font-semibold text-emerald-200 sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-                  Workspace ready
+                <span className={`ml-auto hidden items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold sm:inline-flex ${connectionStatus === "connected" ? "border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200" : connectionStatus === "error" ? "border-amber-300/20 bg-amber-300/[0.06] text-amber-200" : "border-white/10 bg-white/[0.04] text-slate-400"}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${connectionStatus === "connected" ? "bg-emerald-300" : connectionStatus === "error" ? "bg-amber-300" : "bg-slate-500"}`} />
+                  {getConnectionLabel(connectionStatus)}
                 </span>
               </header>
 
-              <MessagePanel key={selectedConversation.id} conversation={selectedConversation} currentUserId={currentUserId} />
+              <MessagePanel
+                key={selectedConversation.id}
+                conversation={selectedConversation}
+                currentUserId={currentUserId}
+                incomingMessage={incomingMessage}
+              />
             </>
           ) : isLoading ? (
             <div className="grid flex-1 place-items-center text-slate-500">
@@ -113,4 +121,19 @@ export default function ChatWorkspace({ currentUserId }: ChatWorkspaceProps) {
       />
     </>
   );
+}
+
+function getConnectionLabel(status: ChatConnectionStatus): string {
+  switch (status) {
+    case "connected":
+      return "Live updates on";
+    case "connecting":
+      return "Connecting live updates";
+    case "error":
+      return "Live updates unavailable";
+    case "disconnected":
+      return "Reconnecting live updates";
+    default:
+      return "Live updates idle";
+  }
 }

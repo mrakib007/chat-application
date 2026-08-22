@@ -19,9 +19,10 @@ const EMPTY_MESSAGES: Message[] = [];
 type MessagePanelProps = {
   conversation: Conversation;
   currentUserId: string;
+  incomingMessage: Message | null;
 };
 
-export function MessagePanel({ conversation, currentUserId }: MessagePanelProps) {
+export function MessagePanel({ conversation, currentUserId, incomingMessage }: MessagePanelProps) {
   const { data: page, isLoading, isFetching, isError, error, refetch } = useGetMessagesQuery({
     conversationId: conversation.id,
     limit: MESSAGE_PAGE_LIMIT,
@@ -32,6 +33,7 @@ export function MessagePanel({ conversation, currentUserId }: MessagePanelProps)
   const [olderError, setOlderError] = useState<string | null>(null);
   const [paginationExhausted, setPaginationExhausted] = useState(false);
   const [unreadMessageCount, setUnreadMessageCount] = useState(0);
+  const [lastSeenIncomingId, setLastSeenIncomingId] = useState<string | null>(null);
   const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
 
   const currentMessages = page?.messages ?? EMPTY_MESSAGES;
@@ -47,8 +49,13 @@ export function MessagePanel({ conversation, currentUserId }: MessagePanelProps)
   const hasMore = Boolean(page?.hasMore && !paginationExhausted);
 
   const handleScroll = useCallback(() => {
-    if (isAtBottom()) setUnreadMessageCount(0);
-  }, [isAtBottom]);
+    if (!isAtBottom()) return;
+
+    setUnreadMessageCount(0);
+    if (incomingMessage?.conversationId === conversation.id) {
+      setLastSeenIncomingId(incomingMessage.id);
+    }
+  }, [conversation.id, incomingMessage, isAtBottom]);
 
   async function handleLoadOlder() {
     if (!hasMore || isLoading || olderState.isFetching || !currentMessages.length) return;
@@ -108,6 +115,14 @@ export function MessagePanel({ conversation, currentUserId }: MessagePanelProps)
 
   }
 
+  const hasUnreadIncomingMessage = Boolean(
+    incomingMessage &&
+      incomingMessage.conversationId === conversation.id &&
+      incomingMessage.senderId !== currentUserId &&
+      incomingMessage.id !== lastSeenIncomingId &&
+      !isAtBottom(),
+  );
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="relative flex min-h-0 flex-1 flex-col">
@@ -122,12 +137,15 @@ export function MessagePanel({ conversation, currentUserId }: MessagePanelProps)
           hasMore={hasMore}
           isLoadingOlder={olderState.isFetching || olderState.isLoading || (isFetching && !isLoading)}
           olderError={olderError}
-          showNewMessages={unreadMessageCount > 0}
+          showNewMessages={unreadMessageCount > 0 || hasUnreadIncomingMessage}
           onRetry={() => void refetch()}
           onLoadOlder={() => void handleLoadOlder()}
           onScroll={handleScroll}
           onJumpToLatest={() => {
             setUnreadMessageCount(0);
+            if (incomingMessage?.conversationId === conversation.id) {
+              setLastSeenIncomingId(incomingMessage.id);
+            }
             scrollToLatest("smooth");
           }}
         />
