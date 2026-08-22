@@ -149,6 +149,23 @@ describe("chatApi", () => {
     });
   });
 
+  it("normalizes millisecond timestamps from live message events", () => {
+    const createdAt = Date.UTC(2026, 7, 22, 9, 0);
+
+    expect(
+      normalizeMessageResponse({
+        id: "message-live-1",
+        conversation: "conversation-1",
+        sender: "user-2",
+        text: "Live update",
+        createdAt,
+      }),
+    ).toMatchObject({
+      id: "message-live-1",
+      createdAt: new Date(createdAt).toISOString(),
+    });
+  });
+
   it("normalizes a paginated message response", () => {
     expect(
       normalizeMessagePageResponse({

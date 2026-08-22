@@ -10,6 +10,10 @@ import {
   type ChatAppearance,
 } from "./chatAppearance";
 
+const subscribeToHydration = () => () => undefined;
+const getClientHydrationSnapshot = () => true;
+const getServerHydrationSnapshot = () => false;
+
 const appearanceCache = new Map<string, ChatAppearance>();
 const appearanceListeners = new Map<string, Set<() => void>>();
 
@@ -21,6 +25,11 @@ export function useChatAppearance(conversationId: string | null) {
   const getSnapshot = useCallback(
     () => getCachedAppearance(conversationId),
     [conversationId],
+  );
+  const isHydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getClientHydrationSnapshot,
+    getServerHydrationSnapshot,
   );
   const appearance = useSyncExternalStore(subscribe, getSnapshot, () => DEFAULT_CHAT_APPEARANCE);
 
@@ -36,7 +45,7 @@ export function useChatAppearance(conversationId: string | null) {
     appearanceListeners.get(conversationId)?.forEach((listener) => listener());
   }
 
-  return { appearance, updateAppearance };
+  return { appearance, isHydrated, updateAppearance };
 }
 
 function getCachedAppearance(conversationId: string | null): ChatAppearance {

@@ -52,6 +52,16 @@ html {
   min-width: 0;
 }
 
+.relay-hero-title {
+  font-size: clamp(3.75rem, 4.8vw, 4.75rem);
+}
+
+@media (min-width: 64rem) {
+  .relay-hero {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+}
+
 @media (min-width: 64rem) and (max-height: 52rem) {
   .relay-hero {
     gap: 2.5rem;

@@ -3,6 +3,7 @@ import {
   getInitialConversationId,
   getMobileViewAfterBack,
   getMobileViewAfterSelection,
+  isAppearancePanelOpen,
 } from "./chatWorkspaceState";
 
 describe("chat workspace state helpers", () => {
@@ -17,5 +18,10 @@ describe("chat workspace state helpers", () => {
 
   it("returns to the conversation list from a mobile thread", () => {
     expect(getMobileViewAfterBack()).toBe("list");
+  });
+
+  it("does not open appearance settings when there is no selected conversation", () => {
+    expect(isAppearancePanelOpen(null, null)).toBe(false);
+    expect(isAppearancePanelOpen("conversation-1", "conversation-1")).toBe(true);
   });
 });

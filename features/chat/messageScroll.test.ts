@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getPreservedScrollTop,
+  getMessageScrollDecision,
   isNearBottom,
   preserveScrollAfterPrepend,
   scrollToLatest,
@@ -8,6 +9,23 @@ import {
 } from "./messageScroll";
 
 describe("message scroll helpers", () => {
+  it("follows new messages at the latest point but preserves older-history reading", () => {
+    expect(
+      getMessageScrollDecision({
+        isNewConversation: false,
+        messageCountIncreased: true,
+        shouldFollowLatest: true,
+      }),
+    ).toBe("latest");
+    expect(
+      getMessageScrollDecision({
+        isNewConversation: false,
+        messageCountIncreased: true,
+        shouldFollowLatest: false,
+      }),
+    ).toBe("preserve");
+  });
+
   it("detects whether the reader is close enough to the bottom", () => {
     expect(isNearBottom({ scrollHeight: 1000, scrollTop: 820, clientHeight: 140 }, 50)).toBe(true);
     expect(isNearBottom({ scrollHeight: 1000, scrollTop: 700, clientHeight: 140 }, 50)).toBe(false);

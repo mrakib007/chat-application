@@ -21,7 +21,7 @@ export default function LandingPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,0.9)]" />
               A calmer way to stay close
             </div>
-            <h1 className="relay-hero-title mt-7 max-w-2xl text-6xl font-semibold leading-[0.95] tracking-[-0.075em] text-white sm:text-8xl">
+            <h1 className="relay-hero-title mt-7 max-w-2xl text-6xl font-semibold leading-[0.95] tracking-[-0.075em] text-white">
               Keep the signal.
               <span className="block text-cyan-200">Lose the scramble.</span>
             </h1>

@@ -60,11 +60,45 @@ export function MessageComposer({ isSending, error, onSend, quickEmoji, accentCo
   const errorMessage = validationError ?? (error ? getApiErrorMessage(error, "Message could not be sent.") : null);
   const canSend = canSubmitMessage(draft, isSending);
 
+  async function sendEmoji(emoji: ChatEmoji) {
+    if (isSending) return;
+
+    setValidationError(null);
+    setEmojiPickerOpen(false);
+
+    try {
+      await onSend(emoji);
+      setDraft("");
+    } catch {
+      setDraft(emoji);
+      requestAnimationFrame(() => textareaRef.current?.focus());
+    }
+  }
+
   function insertEmoji(emoji: ChatEmoji) {
-    setDraft((current) => `${current}${current && !/\s$/.test(current) ? " " : ""}${emoji}`);
+    if (!draft.trim()) {
+      void sendEmoji(emoji);
+      return;
+    }
+
+    const textarea = textareaRef.current;
+    const selectionStart = textarea?.selectionStart ?? draft.length;
+    const selectionEnd = textarea?.selectionEnd ?? selectionStart;
+    const prefix = draft.slice(0, selectionStart);
+    const separator = prefix && !/\s$/.test(prefix) ? " " : "";
+    const nextDraft = `${prefix}${separator}${emoji}${draft.slice(selectionEnd)}`;
+    const nextCaretPosition = selectionStart + separator.length + emoji.length;
+
+    setDraft(nextDraft);
     onQuickEmojiChange(emoji);
     setEmojiPickerOpen(false);
-    requestAnimationFrame(() => textareaRef.current?.focus());
+    requestAnimationFrame(() => {
+      const nextTextarea = textareaRef.current;
+      if (!nextTextarea) return;
+
+      nextTextarea.focus();
+      nextTextarea.setSelectionRange(nextCaretPosition, nextCaretPosition);
+    });
   }
 
   return (
@@ -90,37 +124,54 @@ export function MessageComposer({ isSending, error, onSend, quickEmoji, accentCo
             aria-describedby="message-composer-feedback"
             className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-slate-500 disabled:cursor-wait disabled:opacity-60"
           />
-          <div className="relative shrink-0">
+          <div className="flex shrink-0 items-end gap-1">
             <button
               type="button"
-              onClick={() => setEmojiPickerOpen((open) => !open)}
-              aria-label="Insert emoji"
-              aria-haspopup="menu"
-              aria-expanded={emojiPickerOpen}
-              className="grid h-11 w-11 place-items-center rounded-xl text-lg text-slate-400 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-300/20"
+              onClick={() => {
+                if (draft.trim()) {
+                  insertEmoji(quickEmoji);
+                } else {
+                  void sendEmoji(quickEmoji);
+                }
+              }}
+              disabled={isSending}
+              aria-label={`Send ${quickEmoji} emoji`}
+              className="grid h-11 w-11 place-items-center rounded-xl text-lg text-slate-400 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-300/20 disabled:cursor-wait disabled:opacity-60"
             >
-              {quickEmoji || <Smile size={18} aria-hidden="true" />}
+              {quickEmoji}
             </button>
-            {emojiPickerOpen ? (
-              <div
-                role="menu"
-                aria-label="Emoji picker"
-                className="absolute bottom-[calc(100%+0.75rem)] right-0 z-20 grid w-52 grid-cols-4 gap-1.5 rounded-2xl border border-white/10 bg-[#0b1a2d]/95 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl"
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setEmojiPickerOpen((open) => !open)}
+                aria-label="Insert emoji"
+                aria-haspopup="menu"
+                aria-expanded={emojiPickerOpen}
+                className="grid h-11 w-11 place-items-center rounded-xl text-lg text-slate-400 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-300/20"
               >
-                {CHAT_EMOJI_OPTIONS.map((emoji) => (
-                  <button
-                    key={emoji}
-                    type="button"
-                    role="menuitem"
-                    aria-label={emoji}
-                    onClick={() => insertEmoji(emoji)}
-                    className="grid h-10 place-items-center rounded-xl text-lg transition hover:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-cyan-300/40"
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-            ) : null}
+                <Smile size={18} aria-hidden="true" />
+              </button>
+              {emojiPickerOpen ? (
+                <div
+                  role="menu"
+                  aria-label="Emoji picker"
+                  className="absolute bottom-[calc(100%+0.75rem)] right-0 z-20 grid w-52 grid-cols-4 gap-1.5 rounded-2xl border border-white/10 bg-[#0b1a2d]/95 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl"
+                >
+                  {CHAT_EMOJI_OPTIONS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      role="menuitem"
+                      aria-label={emoji}
+                      onClick={() => insertEmoji(emoji)}
+                      className="grid h-10 place-items-center rounded-xl text-lg transition hover:bg-white/[0.08] focus:outline-none focus:ring-2 focus:ring-cyan-300/40"
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </div>
           <button
             type="button"

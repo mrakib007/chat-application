@@ -2,7 +2,7 @@
 
 import { LogOut, MessageCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { clearSession } from "../../lib/session";
 import { baseApi } from "../../redux/api/baseApi";
 import { clearAuth } from "../../redux/features/authSlice";
@@ -14,20 +14,22 @@ import ChatWorkspace from "./ChatWorkspace";
 export default function ChatGate() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const isLoggingOutRef = useRef(false);
   const { isAuthenticated, isHydrated, user } = useAppSelector((state) => state.auth);
   const { status: connectionStatus, lastMessage: incomingMessage } = useChatSocket();
 
   useEffect(() => {
-    if (isHydrated && !isAuthenticated) {
+    if (isHydrated && !isAuthenticated && !isLoggingOutRef.current) {
       router.replace("/login");
     }
   }, [isAuthenticated, isHydrated, router]);
 
   function handleLogout() {
+    isLoggingOutRef.current = true;
     clearSession();
     dispatch(clearAuth());
     dispatch(baseApi.util.resetApiState());
-    router.replace("/login");
+    router.replace("/");
   }
 
   if (!isHydrated || !isAuthenticated) {

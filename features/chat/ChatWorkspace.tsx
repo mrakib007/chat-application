@@ -12,6 +12,7 @@ import {
   getInitialConversationId,
   getMobileViewAfterBack,
   getMobileViewAfterSelection,
+  isAppearancePanelOpen,
   type MobileChatView,
 } from "./chatWorkspaceState";
 import { getConversationInitials, getConversationTitle } from "./chatPresentation";
@@ -49,8 +50,15 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
       : getInitialConversationId(conversations);
   const selectedConversation =
     conversations.find(({ id }) => id === effectiveSelectedConversationId) ?? null;
-  const { appearance, updateAppearance } = useChatAppearance(effectiveSelectedConversationId);
-  const appearancePanelOpen = appearancePanelConversationId === effectiveSelectedConversationId;
+  const {
+    appearance,
+    isHydrated: isAppearanceHydrated,
+    updateAppearance,
+  } = useChatAppearance(effectiveSelectedConversationId);
+  const appearancePanelOpen = isAppearancePanelOpen(
+    appearancePanelConversationId,
+    effectiveSelectedConversationId,
+  );
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 1023px)");
@@ -113,7 +121,10 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
           />
         </div>
 
-        <section className={`${mobileView === "list" ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col bg-[#07111f]/70 lg:flex`}>
+        <section
+          data-chat-appearance-ready={isAppearanceHydrated}
+          className={`${mobileView === "list" ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col bg-[#07111f]/70 lg:flex`}
+        >
           {selectedConversation ? (
             <>
               <header className="flex min-h-16 items-center gap-3 border-b border-white/10 px-4 py-2.5 sm:px-8">
@@ -144,6 +155,7 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
                   aria-label="Open chat appearance"
                   aria-haspopup="dialog"
                   aria-expanded={appearancePanelOpen}
+                  disabled={!isAppearanceHydrated}
                   className="ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:border-cyan-200/30 hover:bg-white/[0.05] hover:text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-300/40"
                 >
                   <Palette size={16} aria-hidden="true" />
@@ -155,14 +167,20 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
                 </span>
               </header>
 
-              <MessagePanel
-                key={selectedConversation.id}
-                conversation={selectedConversation}
-                currentUserId={currentUserId}
-                incomingMessage={incomingMessage}
-                appearance={appearance}
-                onAppearanceChange={updateAppearance}
-              />
+              {isAppearanceHydrated ? (
+                <MessagePanel
+                  key={selectedConversation.id}
+                  conversation={selectedConversation}
+                  currentUserId={currentUserId}
+                  incomingMessage={incomingMessage}
+                  appearance={appearance}
+                  onAppearanceChange={updateAppearance}
+                />
+              ) : (
+                <div className="grid min-h-0 flex-1 place-items-center bg-[#07111f]" role="status" aria-label="Loading conversation appearance">
+                  <LoaderCircle size={25} className="animate-spin text-cyan-200" />
+                </div>
+              )}
             </>
           ) : isLoading ? (
               <div className="grid flex-1 place-items-center text-slate-400">
@@ -192,7 +210,7 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
       </div>
 
       <ChatAppearancePanel
-        open={appearancePanelOpen}
+        open={appearancePanelOpen && isAppearanceHydrated}
         appearance={appearance}
         returnFocusRef={appearanceButtonRef}
         onChange={updateAppearance}

@@ -34,6 +34,15 @@ function requiredString(value: unknown, fieldName: string): string {
   return value;
 }
 
+function requiredTimestamp(value: unknown, fieldName: string): string {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    const timestamp = new Date(value);
+    if (!Number.isNaN(timestamp.getTime())) return timestamp.toISOString();
+  }
+
+  return requiredString(value, fieldName);
+}
+
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
@@ -74,7 +83,7 @@ function normalizeMessage(value: unknown): Message | null {
     ),
     senderId: requiredString(value.senderId ?? value.sender, "message sender"),
     text: requiredString(value.text, "message text"),
-    createdAt: requiredString(value.createdAt, "message createdAt"),
+    createdAt: requiredTimestamp(value.createdAt, "message createdAt"),
   };
 }
 

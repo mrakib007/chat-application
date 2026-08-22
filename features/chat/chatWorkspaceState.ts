@@ -13,3 +13,10 @@ export function getMobileViewAfterSelection(): MobileChatView {
 export function getMobileViewAfterBack(): MobileChatView {
   return "list";
 }
+
+export function isAppearancePanelOpen(
+  appearancePanelConversationId: string | null,
+  selectedConversationId: string | null,
+): boolean {
+  return Boolean(selectedConversationId) && appearancePanelConversationId === selectedConversationId;
+}

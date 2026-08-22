@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import {
+  getMessageScrollDecision,
   isNearBottom,
   scrollToLatest as scrollToLatestElement,
 } from "./messageScroll";
@@ -43,8 +44,16 @@ export function useMessageScroll({
     const isNewConversation = previousConversationRef.current !== conversationKey;
     const messageCountIncreased = messageCount > previousMessageCountRef.current;
 
-    if (isNewConversation || !messageCountIncreased || shouldFollowLatestRef.current) {
-      scrollToLatestElement(element);
+    if (
+      getMessageScrollDecision({
+        isNewConversation,
+        messageCountIncreased,
+        shouldFollowLatest: shouldFollowLatestRef.current,
+      }) === "latest"
+    ) {
+      requestAnimationFrame(() => {
+        if (scrollRef.current === element) scrollToLatestElement(element);
+      });
       shouldFollowLatestRef.current = true;
     }
 

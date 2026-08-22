@@ -210,11 +210,13 @@ test("landing hero stays contained at laptop viewport heights", async ({ page })
         viewportHeight: window.innerHeight,
         sectionBottom: sectionRect.bottom,
         contentBottom,
+        headlineHeight: document.querySelector(".relay-hero-title")?.getBoundingClientRect().height ?? 0,
       };
     });
 
     expect(heroMetrics.contentBottom).toBeLessThanOrEqual(heroMetrics.viewportHeight + 8);
     expect(heroMetrics.sectionBottom).toBeGreaterThanOrEqual(heroMetrics.contentBottom);
+    expect(heroMetrics.headlineHeight).toBeLessThanOrEqual(230);
   }
 });
 
@@ -262,6 +264,16 @@ test("authenticated visitors start in chat instead of the landing page", async (
   await page.goto("/");
 
   await expect(page).toHaveURL(/\/chat$/);
+});
+
+test("signing out returns to the landing page", async ({ page }) => {
+  await mockChatApi(page);
+  await seedSession(page);
+  await page.goto("/chat");
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: /Keep the signal/ })).toBeVisible();
 });
 
 test("chat uses the viewport as its app shell", async ({ page }) => {
@@ -366,6 +378,46 @@ test("sending from older history returns the user to the sent message", async ({
   ))).toBe(true);
 });
 
+test("an empty composer sends an emoji while a draft keeps the emoji in the message", async ({ page }) => {
+  await mockChatApi(page);
+  await seedSession(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/chat");
+
+  const messageLog = page.getByRole("log", { name: "Conversation messages" });
+  const composer = page.getByRole("textbox", { name: "Write a message" });
+  await expect(messageLog.getByText("The first draft is ready.", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Insert emoji" }).click();
+  await page.getByRole("menuitem", { name: "🎉" }).click();
+  await expect(messageLog.getByText("🎉", { exact: true })).toBeVisible();
+  await expect(composer).toHaveValue("");
+
+  await composer.fill("Launch is ready");
+  await page.getByRole("button", { name: "Insert emoji" }).click();
+  await page.getByRole("menuitem", { name: "🔥" }).click();
+  await expect(composer).toHaveValue("Launch is ready 🔥");
+  await composer.press("Enter");
+  await expect(messageLog.getByText("Launch is ready 🔥", { exact: true })).toBeVisible();
+});
+
+test("chat waits for the saved appearance before showing the conversation surface", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem(
+      "relay.chat.appearance.conversation-1",
+      JSON.stringify({ themeId: "coast", colorId: "violet", depth: 72, emoji: "🎉" }),
+    );
+  });
+  await mockChatApi(page);
+  await seedSession(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/chat");
+
+  await expect(page.locator('[data-chat-appearance-ready="true"]')).toBeVisible();
+  await expect(page.locator('[data-chat-theme="coast"]')).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Chat appearance" })).toBeHidden();
+});
+
 test("chat appearance is customizable, emoji-ready, and conversation-scoped", async ({ page }) => {
   await mockChatApi(page);
   await seedSession(page);
@@ -386,7 +438,8 @@ test("chat appearance is customizable, emoji-ready, and conversation-scoped", as
   await expect.poll(async () => page.getByRole("button", { name: "Send message" }).evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(196, 181, 253)");
   await page.getByRole("button", { name: "Insert emoji" }).click();
   await page.getByRole("menuitem", { name: "🎉" }).click();
-  await expect(page.getByRole("textbox", { name: "Write a message" })).toHaveValue("🎉");
+  await expect(page.getByRole("log", { name: "Conversation messages" }).getByText("🎉", { exact: true })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Write a message" })).toHaveValue("");
 
   await page.reload();
   await page.getByRole("button", { name: "Open chat appearance" }).click();

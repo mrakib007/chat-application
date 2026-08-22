@@ -5,6 +5,22 @@ type ScrollElement = {
   scrollTo?: (options: { top: number; behavior: ScrollBehavior }) => void;
 };
 
+type MessageScrollDecisionOptions = {
+  isNewConversation: boolean;
+  messageCountIncreased: boolean;
+  shouldFollowLatest: boolean;
+};
+
+export function getMessageScrollDecision({
+  isNewConversation,
+  messageCountIncreased,
+  shouldFollowLatest,
+}: MessageScrollDecisionOptions): "latest" | "preserve" {
+  return isNewConversation || !messageCountIncreased || shouldFollowLatest
+    ? "latest"
+    : "preserve";
+}
+
 export function isNearBottom(element: ScrollElement, threshold = 80): boolean {
   const clientHeight = element.clientHeight ?? 0;
   return element.scrollHeight - (element.scrollTop + clientHeight) <= threshold;
