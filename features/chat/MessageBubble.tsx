@@ -7,9 +7,10 @@ type MessageBubbleProps = {
   message: Message;
   isOwnMessage: boolean;
   senderName: string;
+  accentColor: string;
 };
 
-export function MessageBubble({ message, isOwnMessage, senderName }: MessageBubbleProps) {
+export function MessageBubble({ message, isOwnMessage, senderName, accentColor }: MessageBubbleProps) {
   return (
     <article className={`flex ${isOwnMessage ? "justify-end" : "justify-start"}`}>
       <div className={`max-w-[min(82%,34rem)] ${isOwnMessage ? "items-end" : "items-start"} flex flex-col`}>
@@ -20,6 +21,7 @@ export function MessageBubble({ message, isOwnMessage, senderName }: MessageBubb
               ? "rounded-br-md bg-cyan-300 text-[#07111f]"
               : "rounded-bl-md border border-white/10 bg-white/[0.06] text-slate-200"
           }`}
+          style={isOwnMessage ? { backgroundColor: accentColor } : undefined}
         >
           <p className="whitespace-pre-wrap break-words">{message.text}</p>
         </div>

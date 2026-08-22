@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeft, LoaderCircle, MessageCircle, Users } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, LoaderCircle, MessageCircle, Palette, Users } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useGetConversationsQuery } from "../../redux/api/chatApi";
 import type { Conversation, Message } from "../../types/domain";
 import type { ChatConnectionStatus } from "../../hooks/useChatSocket";
 import { ConversationSidebar } from "./ConversationSidebar";
+import { ChatAppearancePanel } from "./ChatAppearancePanel";
 import { clearUnreadCount, incrementUnreadCount, type UnreadCounts } from "./chatUnread";
 import {
   getInitialConversationId,
@@ -16,6 +17,7 @@ import {
 import { getConversationInitials, getConversationTitle } from "./chatPresentation";
 import { MessagePanel } from "./MessagePanel";
 import { NewConversationDialog } from "./NewConversationDialog";
+import { useChatAppearance } from "./useChatAppearance";
 
 type ChatWorkspaceProps = {
   currentUserId: string;
@@ -29,6 +31,8 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
   const [unreadCounts, setUnreadCounts] = useState<UnreadCounts>({});
   const [isNarrowScreen, setIsNarrowScreen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [appearancePanelConversationId, setAppearancePanelConversationId] = useState<string | null>(null);
+  const appearanceButtonRef = useRef<HTMLButtonElement>(null);
   const lastCountedIncomingMessageIdRef = useRef<string | null>(null);
   const {
     data: conversations = [],
@@ -45,6 +49,8 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
       : getInitialConversationId(conversations);
   const selectedConversation =
     conversations.find(({ id }) => id === effectiveSelectedConversationId) ?? null;
+  const { appearance, updateAppearance } = useChatAppearance(effectiveSelectedConversationId);
+  const appearancePanelOpen = appearancePanelConversationId === effectiveSelectedConversationId;
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 1023px)");
@@ -86,6 +92,8 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
     void refetch();
   }
 
+  const closeAppearancePanel = useCallback(() => setAppearancePanelConversationId(null), []);
+
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -108,7 +116,7 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
         <section className={`${mobileView === "list" ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col bg-[#07111f]/70 lg:flex`}>
           {selectedConversation ? (
             <>
-              <header className="flex min-h-16 items-center gap-3 border-b border-white/10 px-5 py-2.5 sm:px-8">
+              <header className="flex min-h-16 items-center gap-3 border-b border-white/10 px-4 py-2.5 sm:px-8">
                 <button
                   type="button"
                   onClick={() => setMobileView(getMobileViewAfterBack())}
@@ -129,7 +137,19 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
                     {selectedConversation.type === "group" ? "Group conversation" : "Direct conversation"}
                   </p>
                 </div>
-                <span className={`ml-auto hidden items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold sm:inline-flex ${connectionStatus === "connected" ? "border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200" : connectionStatus === "error" ? "border-amber-300/20 bg-amber-300/[0.06] text-amber-200" : "border-white/10 bg-white/[0.04] text-slate-400"}`}>
+                <button
+                  ref={appearanceButtonRef}
+                  type="button"
+                  onClick={() => setAppearancePanelConversationId(effectiveSelectedConversationId)}
+                  aria-label="Open chat appearance"
+                  aria-haspopup="dialog"
+                  aria-expanded={appearancePanelOpen}
+                  className="ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:border-cyan-200/30 hover:bg-white/[0.05] hover:text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-300/40"
+                >
+                  <Palette size={16} aria-hidden="true" />
+                  <span className="hidden sm:inline">Appearance</span>
+                </button>
+                <span className={`hidden items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold lg:inline-flex ${connectionStatus === "connected" ? "border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200" : connectionStatus === "error" ? "border-amber-300/20 bg-amber-300/[0.06] text-amber-200" : "border-white/10 bg-white/[0.04] text-slate-400"}`}>
                   <span className={`h-1.5 w-1.5 rounded-full ${connectionStatus === "connected" ? "bg-emerald-300" : connectionStatus === "error" ? "bg-amber-300" : "bg-slate-500"}`} />
                   {getConnectionLabel(connectionStatus)}
                 </span>
@@ -140,6 +160,8 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
                 conversation={selectedConversation}
                 currentUserId={currentUserId}
                 incomingMessage={incomingMessage}
+                appearance={appearance}
+                onAppearanceChange={updateAppearance}
               />
             </>
           ) : isLoading ? (
@@ -168,6 +190,14 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
           )}
         </section>
       </div>
+
+      <ChatAppearancePanel
+        open={appearancePanelOpen}
+        appearance={appearance}
+        returnFocusRef={appearanceButtonRef}
+        onChange={updateAppearance}
+        onClose={closeAppearancePanel}
+      />
 
       <NewConversationDialog
         open={dialogOpen}

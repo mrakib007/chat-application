@@ -286,6 +286,53 @@ test("short conversation history stays anchored above the composer", async ({ pa
   expect(messageGap).toBeLessThan(96);
 });
 
+test("chat appearance is customizable, emoji-ready, and conversation-scoped", async ({ page }) => {
+  await mockChatApi(page);
+  await seedSession(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/chat");
+
+  await page.getByRole("button", { name: "Open chat appearance" }).click();
+  const appearanceDialog = page.getByRole("dialog", { name: "Chat appearance" });
+  await expect(appearanceDialog).toBeVisible();
+  await expect(appearanceDialog.getByRole("button", { name: /Aurora, selected/ })).toBeVisible();
+
+  await appearanceDialog.getByRole("button", { name: /Coast/ }).click();
+  await appearanceDialog.getByRole("button", { name: /Violet/ }).click();
+  await appearanceDialog.getByRole("slider", { name: "Wallpaper depth" }).fill("72");
+  await appearanceDialog.getByRole("button", { name: /🎉/ }).click();
+  await page.getByRole("button", { name: "Close chat appearance" }).click();
+
+  await expect.poll(async () => page.getByRole("button", { name: "Send message" }).evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(196, 181, 253)");
+  await page.getByRole("button", { name: "Insert emoji" }).click();
+  await page.getByRole("menuitem", { name: "🎉" }).click();
+  await expect(page.getByRole("textbox", { name: "Write a message" })).toHaveValue("🎉");
+
+  await page.reload();
+  await page.getByRole("button", { name: "Open chat appearance" }).click();
+  const reopenedDialog = page.getByRole("dialog", { name: "Chat appearance" });
+  await expect(reopenedDialog.getByRole("button", { name: /Coast, selected/ })).toBeVisible();
+  await expect(reopenedDialog.getByRole("button", { name: /Violet, selected/ })).toBeVisible();
+  await expect(reopenedDialog.getByRole("slider", { name: "Wallpaper depth" })).toHaveValue("72");
+  await expect(reopenedDialog.getByRole("button", { name: /🎉, selected/ })).toBeVisible();
+  await expect(page.locator('[data-chat-theme="coast"]')).toBeVisible();
+  await expect(page.locator('[data-chat-color="violet"]')).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(reopenedDialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open chat appearance" })).toBeFocused();
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.reload();
+  await page.getByRole("button", { name: /Grace Hopper/ }).click();
+  await page.getByRole("button", { name: "Open chat appearance" }).click();
+  const mobileAppearanceDialog = page.getByRole("dialog", { name: "Chat appearance" });
+  await expect(mobileAppearanceDialog).toBeVisible();
+  await expect.poll(async () => page.evaluate(() => document.documentElement.scrollHeight)).toBe(812);
+  await page.keyboard.press("Escape");
+  await expect(mobileAppearanceDialog).toBeHidden();
+});
+
 test("chat supports mocked mobile navigation, dialog keyboard behavior, and failed sends", async ({ page }) => {
   const mock = await mockChatApi(page);
   await seedSession(page);

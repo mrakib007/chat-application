@@ -8,6 +8,7 @@ import {
   useSendMessageMutation,
 } from "../../redux/api/chatApi";
 import type { Conversation, Message } from "../../types/domain";
+import { getChatColor, type ChatAppearance, type ChatEmoji } from "./chatAppearance";
 import { MessageComposer } from "./MessageComposer";
 import { MessageList } from "./MessageList";
 import { preserveScrollAfterPrepend } from "./messageScroll";
@@ -20,9 +21,11 @@ type MessagePanelProps = {
   conversation: Conversation;
   currentUserId: string;
   incomingMessage: Message | null;
+  appearance: ChatAppearance;
+  onAppearanceChange: (changes: Partial<ChatAppearance>) => void;
 };
 
-export function MessagePanel({ conversation, currentUserId, incomingMessage }: MessagePanelProps) {
+export function MessagePanel({ conversation, currentUserId, incomingMessage, appearance, onAppearanceChange }: MessagePanelProps) {
   const { data: page, isLoading, isFetching, isError, error, refetch } = useGetMessagesQuery({
     conversationId: conversation.id,
     limit: MESSAGE_PAGE_LIMIT,
@@ -160,6 +163,7 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
           olderError={olderError}
           newMessageCount={newMessageCount}
           liveAnnouncement={liveAnnouncement}
+          appearance={appearance}
           onRetry={() => void refetch()}
           onLoadOlder={() => void handleLoadOlder()}
           onScroll={handleScroll}
@@ -169,7 +173,14 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
           }}
         />
       </div>
-      <MessageComposer isSending={sendState.isLoading} error={sendState.error} onSend={handleSend} />
+      <MessageComposer
+        isSending={sendState.isLoading}
+        error={sendState.error}
+        onSend={handleSend}
+        quickEmoji={appearance.emoji}
+        accentColor={getChatColor(appearance.colorId).hex}
+        onQuickEmojiChange={(emoji: ChatEmoji) => onAppearanceChange({ emoji })}
+      />
     </div>
   );
 }

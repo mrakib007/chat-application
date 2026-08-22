@@ -1,11 +1,12 @@
 "use client";
 
 import { ArrowDown, ArrowUp, LoaderCircle, RefreshCw } from "lucide-react";
-import { Fragment, type UIEvent } from "react";
+import { Fragment, type CSSProperties, type UIEvent } from "react";
 import type { Conversation, Message } from "../../types/domain";
 import { getApiErrorMessage } from "../../lib/apiError";
 import { MessageBubble } from "./MessageBubble";
 import { formatMessageDate, isSameCalendarDay } from "./chatPresentation";
+import { getChatColor, getChatTheme, type ChatAppearance } from "./chatAppearance";
 import { shouldLoadOlderMessages } from "./messageScroll";
 
 type MessageListProps = {
@@ -21,6 +22,7 @@ type MessageListProps = {
   olderError: string | null;
   newMessageCount: number;
   liveAnnouncement: string;
+  appearance: ChatAppearance;
   onRetry: () => void;
   onLoadOlder: () => void;
   onScroll: () => void;
@@ -40,12 +42,23 @@ export function MessageList({
   olderError,
   newMessageCount,
   liveAnnouncement,
+  appearance,
   onRetry,
   onLoadOlder,
   onScroll,
   onJumpToLatest,
 }: MessageListProps) {
   const newMessageLabel = `${newMessageCount} new message${newMessageCount === 1 ? "" : "s"}`;
+  const theme = getChatTheme(appearance.themeId);
+  const color = getChatColor(appearance.colorId);
+  const depth = appearance.depth / 100;
+  const topShade = (0.58 + depth * 0.24).toFixed(2);
+  const bottomShade = (0.78 + depth * 0.18).toFixed(2);
+  const messageListStyle = {
+    backgroundImage: `radial-gradient(circle at 50% 0%, rgba(${color.rgb}, 0.16), transparent 38%), linear-gradient(180deg, rgba(7, 17, 31, ${topShade}), rgba(7, 17, 31, ${bottomShade})), url("${theme.imageUrl}")`,
+    backgroundPosition: "center",
+    backgroundSize: "cover",
+  } satisfies CSSProperties;
 
   function handleScroll(event: UIEvent<HTMLDivElement>) {
     onScroll();
@@ -68,7 +81,11 @@ export function MessageList({
       aria-label="Conversation messages"
       aria-live="off"
       aria-busy={isLoadingOlder}
-      className="relative min-h-0 flex-1 overscroll-contain overflow-y-auto bg-[radial-gradient(circle_at_50%_0%,rgba(103,232,249,0.06),transparent_38%),linear-gradient(180deg,rgba(11,26,45,0.72),rgba(7,17,31,0.98))] px-5 py-5 sm:px-8"
+      data-chat-theme={theme.id}
+      data-chat-color={color.id}
+      data-chat-depth={appearance.depth}
+      className="relative min-h-0 flex-1 overscroll-contain overflow-y-auto bg-[#07111f] px-5 py-5 sm:px-8"
+      style={messageListStyle}
     >
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
@@ -149,6 +166,7 @@ export function MessageList({
                     message={message}
                     isOwnMessage={isOwnMessage}
                     senderName={isOwnMessage ? "You" : sender?.name ?? "Participant"}
+                    accentColor={color.hex}
                   />
                 </Fragment>
               );
