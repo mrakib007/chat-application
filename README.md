@@ -21,11 +21,11 @@ The application is release-ready locally. The two hosted application links remai
 - Search by user name or phone number with debounced queries.
 - Direct conversation creation or reopening.
 - Group creation with a name and at least two additional participants.
-- Message history with loading, empty, error, retry, and older-message states.
+- Message history with loading, empty, error, retry, and automatic top-of-history loading states.
 - Enter-to-send composer with Shift+Enter for a newline and local whitespace validation.
 - Mobile list/thread navigation, per-conversation unread counts, polite incoming-message announcements, and keyboard-safe conversation dialogs.
 - Socket.IO live message and conversation updates without a refresh.
-- Attention-aware scrolling: new messages do not force the user away from older content, and older-message loading preserves the viewport.
+- Attention-aware scrolling: new messages do not force the user away from older content, and older-message loading preserves the viewport while fetching 30-message pages.
 - Interactive landing-page reading-mode demo for simulating incoming messages while reading earlier content.
 - Focused unit tests plus mocked Playwright smoke tests for API normalization, auth, validation, cache synchronization, socket behavior, scroll behavior, and core browser flows.
 
@@ -177,13 +177,13 @@ The chat workspace prioritizes the active conversation on desktop and uses a lis
 The latest verified local handoff passed:
 
 ```text
-41 unit tests passed
-6 Playwright Chromium smoke tests passed with mocked REST and Socket.IO behavior
+42 unit tests passed
+7 Playwright Chromium smoke tests passed with mocked REST and Socket.IO behavior
 ESLint passed
 Next.js production build passed
 ```
 
-The browser smoke checks confirm landing reading mode, login validation, protected redirects, mobile list/thread navigation, dialog Escape/focus behavior, failed-send draft preservation, direct/group creation, and participant selection semantics. Real deployment verification still needs the deployed origin and two approved disposable accounts.
+The browser smoke checks confirm landing reading mode, login validation, protected redirects, mobile list/thread navigation, dialog Escape/focus behavior, failed-send draft preservation, direct/group creation, participant selection semantics, and loading the next message-history page at the scroll boundary. Real deployment verification still needs the deployed origin and two approved disposable accounts.
 
 ## AI assistance and manual decisions
 

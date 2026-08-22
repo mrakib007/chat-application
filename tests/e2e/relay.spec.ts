@@ -21,7 +21,7 @@ type MockChatApi = {
   failNextSend: () => void;
 };
 
-async function mockChatApi(page: Page): Promise<MockChatApi> {
+async function mockChatApi(page: Page, options: { paginated?: boolean } = {}): Promise<MockChatApi> {
   let shouldFailNextSend = false;
   const directConversation = {
     id: "conversation-1",
@@ -44,6 +44,20 @@ async function mockChatApi(page: Page): Promise<MockChatApi> {
       createdAt: "2026-08-22T09:00:00.000Z",
     },
   ];
+  const initialPageMessages = Array.from({ length: 30 }, (_, index) => ({
+    id: `initial-${30 - index}`,
+    conversationId: "conversation-1",
+    senderId: index % 2 === 0 ? grace.id : currentUser.id,
+    text: `Initial message ${30 - index}`,
+    createdAt: `2026-08-22T09:${String(index).padStart(2, "0")}:00.000Z`,
+  }));
+  const olderPageMessages = Array.from({ length: 30 }, (_, index) => ({
+    id: `older-${30 - index}`,
+    conversationId: "conversation-1",
+    senderId: index % 2 === 0 ? grace.id : currentUser.id,
+    text: `Older message ${30 - index}`,
+    createdAt: `2026-08-21T09:${String(index).padStart(2, "0")}:00.000Z`,
+  }));
   const conversations: Record<string, unknown>[] = [directConversation];
 
   await page.routeWebSocket(/socket\.io/, (socket) => {
@@ -89,9 +103,16 @@ async function mockChatApi(page: Page): Promise<MockChatApi> {
     }
 
     if (url.pathname.endsWith("/messages") && method === "GET") {
+      const before = url.searchParams.get("before");
+      if (options.paginated && before) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
       await route.fulfill({
         contentType: "application/json",
-        body: JSON.stringify({ messages, hasMore: false }),
+        body: JSON.stringify({
+          messages: options.paginated ? (before ? olderPageMessages : initialPageMessages) : messages,
+          hasMore: options.paginated ? !before : false,
+        }),
       });
       return;
     }
@@ -238,4 +259,22 @@ test("chat creates direct and group conversations through the accessible dialog"
   await expect(dialog.getByRole("button", { name: /Grace Hopper, selected/ })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page.getByRole("heading", { name: "Launch room" })).toBeVisible();
+});
+
+test("chat loads the next history page at the top without losing the reader position", async ({ page }) => {
+  await mockChatApi(page, { paginated: true });
+  await seedSession(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/chat");
+
+  const messageLog = page.getByRole("log", { name: "Conversation messages" });
+  await expect(messageLog.getByText("Initial message 1", { exact: true })).toBeVisible();
+  await messageLog.evaluate((element) => {
+    element.scrollTop = 0;
+    element.dispatchEvent(new Event("scroll", { bubbles: true }));
+  });
+
+  await expect(page.getByText("Loading older messages...", { exact: true })).toBeVisible();
+  await expect(messageLog.getByText("Older message 1", { exact: true })).toBeVisible();
+  expect(await messageLog.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 });

@@ -10,6 +10,22 @@ export function isNearBottom(element: ScrollElement, threshold = 80): boolean {
   return element.scrollHeight - (element.scrollTop + clientHeight) <= threshold;
 }
 
+export function shouldLoadOlderMessages(
+  element: ScrollElement,
+  options: { hasMore: boolean; isLoading: boolean; threshold?: number },
+): boolean {
+  const threshold = options.threshold ?? 96;
+  const clientHeight = element.clientHeight ?? 0;
+
+  return (
+    options.hasMore &&
+    !options.isLoading &&
+    element.scrollHeight > clientHeight &&
+    element.scrollTop <= threshold &&
+    !isNearBottom(element)
+  );
+}
+
 export function getPreservedScrollTop(
   previousTop: number,
   previousHeight: number,

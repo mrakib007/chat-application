@@ -105,7 +105,7 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
           />
         </div>
 
-        <section className={`${mobileView === "list" ? "hidden" : "flex"} min-h-[30rem] min-w-0 flex-1 flex-col bg-[#07111f]/70 lg:flex`}>
+        <section className={`${mobileView === "list" ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col bg-[#07111f]/70 lg:flex`}>
           {selectedConversation ? (
             <>
               <header className="flex items-center gap-3 border-b border-white/10 px-5 py-5 sm:px-8">

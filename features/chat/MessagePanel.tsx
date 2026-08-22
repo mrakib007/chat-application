@@ -32,8 +32,10 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
   const [olderMessages, setOlderMessages] = useState<Message[]>([]);
   const [olderError, setOlderError] = useState<string | null>(null);
   const [paginationExhausted, setPaginationExhausted] = useState(false);
+  const [isLoadingOlderRequest, setIsLoadingOlderRequest] = useState(false);
   const [unreadMessageCount, setUnreadMessageCount] = useState(0);
   const lastProcessedIncomingIdRef = useRef<string | null>(null);
+  const olderLoadInFlightRef = useRef(false);
   const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
 
   const currentMessages = page?.messages ?? EMPTY_MESSAGES;
@@ -67,7 +69,14 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
   }, [isAtBottom]);
 
   async function handleLoadOlder() {
-    if (!hasMore || isLoading || olderState.isFetching || !currentMessages.length) return;
+    if (
+      !hasMore ||
+      isLoading ||
+      olderState.isFetching ||
+      isLoadingOlderRequest ||
+      olderLoadInFlightRef.current ||
+      !currentMessages.length
+    ) return;
 
     const element = scrollRef.current;
     previousScrollRef.current = element
@@ -77,6 +86,9 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
 
     const oldestKnownMessage = olderMessages[0] ?? currentMessages[currentMessages.length - 1];
     if (!oldestKnownMessage) return;
+
+    olderLoadInFlightRef.current = true;
+    setIsLoadingOlderRequest(true);
 
     try {
       const olderPage = await fetchOlderMessages({
@@ -107,6 +119,9 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
       });
     } catch (loadError) {
       setOlderError(getApiErrorMessage(loadError, "Older messages could not be loaded."));
+    } finally {
+      olderLoadInFlightRef.current = false;
+      setIsLoadingOlderRequest(false);
     }
   }
 
@@ -141,7 +156,7 @@ export function MessagePanel({ conversation, currentUserId, incomingMessage }: M
           isError={isError}
           error={error}
           hasMore={hasMore}
-          isLoadingOlder={olderState.isFetching || olderState.isLoading || (isFetching && !isLoading)}
+          isLoadingOlder={isLoadingOlderRequest || olderState.isFetching || olderState.isLoading || (isFetching && !isLoading)}
           olderError={olderError}
           newMessageCount={newMessageCount}
           liveAnnouncement={liveAnnouncement}

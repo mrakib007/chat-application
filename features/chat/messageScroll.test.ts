@@ -4,6 +4,7 @@ import {
   isNearBottom,
   preserveScrollAfterPrepend,
   scrollToLatest,
+  shouldLoadOlderMessages,
 } from "./messageScroll";
 
 describe("message scroll helpers", () => {
@@ -31,5 +32,32 @@ describe("message scroll helpers", () => {
 
     scrollToLatest(element, "smooth");
     expect(element.lastScroll).toEqual({ top: 900, behavior: "smooth" });
+  });
+
+  it("loads older history only when the reader reaches the scrollable top", () => {
+    expect(
+      shouldLoadOlderMessages(
+        { scrollHeight: 1800, scrollTop: 24, clientHeight: 600 },
+        { hasMore: true, isLoading: false },
+      ),
+    ).toBe(true);
+    expect(
+      shouldLoadOlderMessages(
+        { scrollHeight: 1800, scrollTop: 24, clientHeight: 600 },
+        { hasMore: false, isLoading: false },
+      ),
+    ).toBe(false);
+    expect(
+      shouldLoadOlderMessages(
+        { scrollHeight: 1800, scrollTop: 120, clientHeight: 600 },
+        { hasMore: true, isLoading: false },
+      ),
+    ).toBe(false);
+    expect(
+      shouldLoadOlderMessages(
+        { scrollHeight: 1800, scrollTop: 24, clientHeight: 600 },
+        { hasMore: true, isLoading: true },
+      ),
+    ).toBe(false);
   });
 });

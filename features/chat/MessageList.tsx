@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowDown, LoaderCircle, RefreshCw } from "lucide-react";
-import { Fragment } from "react";
+import { ArrowDown, ArrowUp, LoaderCircle, RefreshCw } from "lucide-react";
+import { Fragment, type UIEvent } from "react";
 import type { Conversation, Message } from "../../types/domain";
 import { getApiErrorMessage } from "../../lib/apiError";
 import { MessageBubble } from "./MessageBubble";
 import { formatMessageDate, isSameCalendarDay } from "./chatPresentation";
+import { shouldLoadOlderMessages } from "./messageScroll";
 
 type MessageListProps = {
   messages: Message[];
@@ -46,13 +47,27 @@ export function MessageList({
 }: MessageListProps) {
   const newMessageLabel = `${newMessageCount} new message${newMessageCount === 1 ? "" : "s"}`;
 
+  function handleScroll(event: UIEvent<HTMLDivElement>) {
+    onScroll();
+
+    if (
+      shouldLoadOlderMessages(event.currentTarget, {
+        hasMore,
+        isLoading: isLoadingOlder,
+      })
+    ) {
+      onLoadOlder();
+    }
+  }
+
   return (
     <div
       ref={scrollRef}
-      onScroll={onScroll}
+      onScroll={handleScroll}
       role="log"
       aria-label="Conversation messages"
       aria-live="off"
+      aria-busy={isLoadingOlder}
       className="relative min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8"
     >
       <p className="sr-only" aria-live="polite" aria-atomic="true">
@@ -92,16 +107,22 @@ export function MessageList({
         <div className="mx-auto flex max-w-3xl flex-col gap-4">
           {hasMore ? (
             <div className="flex flex-col items-center gap-2 pb-2">
-              <button
-                type="button"
-                onClick={onLoadOlder}
-                disabled={isLoadingOlder}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:border-cyan-200/30 hover:text-cyan-100 disabled:cursor-wait disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-cyan-300/30"
-              >
-                {isLoadingOlder ? <LoaderCircle size={13} className="animate-spin" /> : <ArrowDown size={13} />}
-                Load older messages
-              </button>
-              {olderError ? <p className="max-w-sm text-center text-[11px] text-amber-200/80">{olderError}</p> : null}
+              {isLoadingOlder ? (
+                <div role="status" aria-live="polite" className="inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/[0.06] px-3 py-2 text-xs font-semibold text-cyan-100">
+                  <LoaderCircle size={13} className="animate-spin" aria-hidden="true" />
+                  Loading older messages...
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onLoadOlder}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:border-cyan-200/30 hover:text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-300/30"
+                >
+                  <ArrowUp size={13} />
+                  Load older messages
+                </button>
+              )}
+              {olderError ? <p role="alert" className="max-w-sm text-center text-[11px] text-amber-200/80">{olderError}</p> : null}
             </div>
           ) : olderError ? (
             <p className="pb-2 text-center text-[11px] text-amber-200/80">{olderError}</p>
