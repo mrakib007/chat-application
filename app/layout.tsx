@@ -14,8 +14,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Relay Chat",
-  description: "A real-time chat experience for direct and group conversations.",
+  title: {
+    default: "Relay — Keep the signal.",
+    template: "%s — Relay",
+  },
+  description: "A calmer real-time chat space for direct and group conversations.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
