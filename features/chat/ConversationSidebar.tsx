@@ -46,7 +46,7 @@ export function ConversationSidebar({
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-300" aria-label="Refreshing conversations" />
             ) : null}
           </div>
-          <p className="mt-1 text-xs text-slate-500">Keep the good threads close.</p>
+          <p className="mt-1 text-xs text-slate-400">Keep the good threads close.</p>
         </div>
         <button
           type="button"
@@ -85,7 +85,7 @@ export function ConversationSidebar({
               <Search size={20} />
             </span>
             <p className="mt-4 text-sm font-medium text-white">Your list is quiet.</p>
-            <p className="mt-1 max-w-[14rem] text-xs leading-5 text-slate-500">
+            <p className="mt-1 max-w-[14rem] text-xs leading-5 text-slate-400">
               Search for someone and start the first conversation.
             </p>
           </div>
@@ -125,7 +125,7 @@ export function ConversationSidebar({
                         </span>
                       ) : null}
                     </span>
-                    <span className="mt-1 block truncate text-xs text-slate-500">
+                    <span className="mt-1 block truncate text-xs text-slate-400">
                       {getConversationPreview(conversation)}
                     </span>
                   </span>

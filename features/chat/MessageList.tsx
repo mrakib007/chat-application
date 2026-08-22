@@ -55,7 +55,7 @@ export function MessageList({
   const topShade = (0.58 + depth * 0.24).toFixed(2);
   const bottomShade = (0.78 + depth * 0.18).toFixed(2);
   const messageListStyle = {
-    backgroundImage: `radial-gradient(circle at 50% 0%, rgba(${color.rgb}, 0.16), transparent 38%), linear-gradient(180deg, rgba(7, 17, 31, ${topShade}), rgba(7, 17, 31, ${bottomShade})), url("${theme.imageUrl}")`,
+    backgroundImage: `radial-gradient(circle at 50% 0%, rgba(${color.rgb}, 0.08), transparent 38%), linear-gradient(180deg, rgba(7, 17, 31, ${topShade}), rgba(7, 17, 31, ${bottomShade})), url("${theme.imageUrl}")`,
     backgroundPosition: "center",
     backgroundSize: "cover",
   } satisfies CSSProperties;
@@ -115,7 +115,7 @@ export function MessageList({
         <div className="grid min-h-full place-items-center py-12 text-center">
           <div className="max-w-xs">
             <p className="text-sm font-semibold text-white">No messages yet.</p>
-            <p className="mt-2 text-xs leading-5 text-slate-500">Send the first note and make this conversation yours.</p>
+            <p className="mt-2 text-xs leading-5 text-slate-400">Send the first note and make this conversation yours.</p>
           </div>
         </div>
       ) : null}
@@ -156,7 +156,7 @@ export function MessageList({
                   {startsNewDay ? (
                     <div className="flex items-center gap-3 py-2" role="separator" aria-label={formatMessageDate(message.createdAt)}>
                       <span className="h-px flex-1 bg-white/[0.08]" />
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                         {formatMessageDate(message.createdAt)}
                       </span>
                       <span className="h-px flex-1 bg-white/[0.08]" />

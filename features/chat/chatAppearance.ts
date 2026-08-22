@@ -59,7 +59,7 @@ export type ChatAppearance = {
 export const DEFAULT_CHAT_APPEARANCE: ChatAppearance = {
   themeId: "aurora",
   colorId: "cyan",
-  depth: 50,
+  depth: 40,
   emoji: "✨",
 };
 

@@ -132,7 +132,7 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
                   <h1 className="truncate text-base font-semibold text-white">
                     {getConversationTitle(selectedConversation, currentUserId)}
                   </h1>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
                     {selectedConversation.type === "group" ? <Users size={13} /> : <MessageCircle size={13} />}
                     {selectedConversation.type === "group" ? "Group conversation" : "Direct conversation"}
                   </p>
@@ -165,7 +165,7 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
               />
             </>
           ) : isLoading ? (
-            <div className="grid flex-1 place-items-center text-slate-500">
+              <div className="grid flex-1 place-items-center text-slate-400">
               <LoaderCircle size={25} className="animate-spin text-cyan-200" />
             </div>
           ) : (
@@ -176,7 +176,7 @@ export default function ChatWorkspace({ currentUserId, incomingMessage, connecti
                 </span>
                 <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200/70">Your first thread</p>
                 <h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white">Start with a person, not a menu.</h2>
-                <p className="mt-4 text-sm leading-6 text-slate-500">Search for someone new or create a group with the people who should be in the room.</p>
+                <p className="mt-4 text-sm leading-6 text-slate-400">Search for someone new or create a group with the people who should be in the room.</p>
                 <button
                   type="button"
                   onClick={() => setDialogOpen(true)}

@@ -94,9 +94,9 @@ export function ChatAppearancePanel({
             <div className="flex items-end justify-between gap-4">
               <div>
                 <h3 id="wallpaper-title" className="text-sm font-semibold text-white">Wallpaper</h3>
-                <p className="mt-1 text-xs leading-5 text-slate-500">Five calm scenes, saved for this conversation.</p>
+                <p className="mt-1 text-xs leading-5 text-slate-400">Five calm scenes, saved for this conversation.</p>
               </div>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold text-slate-500">5 themes</span>
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold text-slate-400">5 themes</span>
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
@@ -133,7 +133,7 @@ export function ChatAppearancePanel({
           <section aria-labelledby="accent-title" className="mt-7 border-t border-white/10 pt-6">
             <div>
               <h3 id="accent-title" className="text-sm font-semibold text-white">Chat color</h3>
-              <p className="mt-1 text-xs leading-5 text-slate-500">Tint bubbles and controls without changing the conversation.</p>
+              <p className="mt-1 text-xs leading-5 text-slate-400">Tint bubbles and controls without changing the conversation.</p>
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
               {CHAT_COLORS.map((color) => {
@@ -157,7 +157,7 @@ export function ChatAppearancePanel({
 
             <label htmlFor="wallpaper-depth" className="mt-6 flex items-center justify-between gap-4 text-xs font-semibold text-slate-300">
               <span>Wallpaper depth</span>
-              <span className="tabular-nums text-slate-500">{appearance.depth}%</span>
+              <span className="tabular-nums text-slate-400">{appearance.depth}%</span>
             </label>
             <input
               id="wallpaper-depth"
@@ -171,7 +171,7 @@ export function ChatAppearancePanel({
               className="mt-3 h-2 w-full cursor-pointer accent-cyan-300"
               style={{ accentColor: activeColor.hex }}
             />
-            <div className="mt-2 flex justify-between text-[10px] text-slate-600">
+            <div className="mt-2 flex justify-between text-[10px] text-slate-500">
               <span>Light</span>
               <span>Deep</span>
             </div>
@@ -180,7 +180,7 @@ export function ChatAppearancePanel({
           <section aria-labelledby="emoji-title" className="mt-7 border-t border-white/10 pt-6">
             <div>
               <h3 id="emoji-title" className="text-sm font-semibold text-white">Quick emoji</h3>
-              <p className="mt-1 text-xs leading-5 text-slate-500">Choose the shortcut that appears beside your composer.</p>
+              <p className="mt-1 text-xs leading-5 text-slate-400">Choose the shortcut that appears beside your composer.</p>
             </div>
             <div className="mt-4 grid grid-cols-8 gap-2">
               {CHAT_EMOJI_OPTIONS.map((emoji) => {
@@ -201,7 +201,7 @@ export function ChatAppearancePanel({
             </div>
           </section>
 
-          <p className="mt-7 rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-[11px] leading-5 text-slate-500">
+          <p className="mt-7 rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-[11px] leading-5 text-slate-400">
             Appearance preferences stay in this browser and are stored separately for each conversation.
           </p>
         </div>

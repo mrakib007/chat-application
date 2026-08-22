@@ -213,7 +213,7 @@ export function NewConversationDialog({
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           {mode === "group" ? (
             <form id="create-group-form" onSubmit={handleGroupCreate} className="mb-5">
-              <label htmlFor="group-name" className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <label htmlFor="group-name" className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
                 Group name
               </label>
               <input
@@ -224,25 +224,25 @@ export function NewConversationDialog({
                   setFormErrors((current) => ({ ...current, name: undefined }));
                 }}
                 placeholder="The Monday crew"
-                className="mt-2 h-12 w-full rounded-xl border border-white/10 bg-[#071525] px-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/60 focus:ring-4 focus:ring-cyan-300/10"
+                className="mt-2 h-12 w-full rounded-xl border border-white/10 bg-[#071525] px-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/60 focus:ring-4 focus:ring-cyan-300/10"
               />
               {formErrors.name ? <p className="mt-2 text-xs text-rose-200">{formErrors.name}</p> : null}
-              <p className="mt-2 text-xs text-slate-500">Choose at least two people. You are added automatically.</p>
+              <p className="mt-2 text-xs text-slate-400">Choose at least two people. You are added automatically.</p>
             </form>
           ) : null}
 
-          <label htmlFor="user-search" className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <label htmlFor="user-search" className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
             Search by name or phone
           </label>
           <div className="relative mt-2">
-            <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               id="user-search"
               value={searchTerm}
               ref={searchInputRef}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Try Ada or +1555..."
-              className="h-12 w-full rounded-xl border border-white/10 bg-[#071525] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/60 focus:ring-4 focus:ring-cyan-300/10"
+              className="h-12 w-full rounded-xl border border-white/10 bg-[#071525] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/60 focus:ring-4 focus:ring-cyan-300/10"
             />
           </div>
 
@@ -268,7 +268,7 @@ export function NewConversationDialog({
             {!shouldSearch ? (
               <div className="rounded-2xl border border-dashed border-white/10 px-5 py-8 text-center">
                 <p className="text-sm text-slate-400">Type at least two characters to search.</p>
-                <p className="mt-1 text-xs text-slate-600">Names and phone numbers both work.</p>
+                <p className="mt-1 text-xs text-slate-500">Names and phone numbers both work.</p>
               </div>
             ) : searchState.isFetching ? (
               <div className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 px-5 py-8 text-sm text-slate-400">
@@ -282,7 +282,7 @@ export function NewConversationDialog({
             ) : users.length === 0 ? (
               <div className="rounded-2xl border border-white/10 px-5 py-8 text-center">
                 <p className="text-sm text-slate-400">No people found.</p>
-                <p className="mt-1 text-xs text-slate-600">Try a different name or number.</p>
+                <p className="mt-1 text-xs text-slate-500">Try a different name or number.</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -303,7 +303,7 @@ export function NewConversationDialog({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-white">{user.name}</span>
-                        <span className="mt-1 block truncate text-xs text-slate-500">{user.phone}</span>
+                        <span className="mt-1 block truncate text-xs text-slate-400">{user.phone}</span>
                       </span>
                       {mode === "group" ? (
                         <span className={`grid h-6 w-6 place-items-center rounded-lg border ${isSelected ? "border-cyan-200 bg-cyan-300 text-[#07111f]" : "border-white/20 text-transparent"}`}>
@@ -328,7 +328,7 @@ export function NewConversationDialog({
 
         {mode === "group" ? (
           <div className="flex items-center justify-between gap-3 border-t border-white/10 px-6 py-4">
-            <p className="text-xs text-slate-500">{selectedUsers.length} additional participant{selectedUsers.length === 1 ? "" : "s"} selected</p>
+            <p className="text-xs text-slate-400">{selectedUsers.length} additional participant{selectedUsers.length === 1 ? "" : "s"} selected</p>
             <button
               type="submit"
               form="create-group-form"

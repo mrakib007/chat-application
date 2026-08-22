@@ -88,7 +88,7 @@ export function MessageComposer({ isSending, error, onSend, quickEmoji, accentCo
             disabled={isSending}
             aria-invalid={Boolean(errorMessage)}
             aria-describedby="message-composer-feedback"
-            className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-slate-600 disabled:cursor-wait disabled:opacity-60"
+            className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-slate-500 disabled:cursor-wait disabled:opacity-60"
           />
           <div className="relative shrink-0">
             <button
@@ -137,11 +137,11 @@ export function MessageComposer({ isSending, error, onSend, quickEmoji, accentCo
           <p
             id="message-composer-feedback"
             role={errorMessage ? "alert" : undefined}
-            className={`text-[11px] ${errorMessage ? "text-rose-200" : "text-slate-600"}`}
+            className={`text-[11px] ${errorMessage ? "text-rose-200" : "text-slate-500"}`}
           >
             {errorMessage ?? "Enter to send · Shift + Enter for a new line"}
           </p>
-          <p className="hidden text-[11px] text-slate-600 sm:block">Messages are sent securely.</p>
+          <p className="hidden text-[11px] text-slate-500 sm:block">Messages are sent securely.</p>
         </div>
       </div>
     </div>

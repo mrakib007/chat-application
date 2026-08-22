@@ -29,7 +29,7 @@ export function MessageBubble({ message, isOwnMessage, senderName, accentColor }
           dateTime={message.createdAt}
           aria-label={formatMessageDateTime(message.createdAt)}
           title={formatMessageDateTime(message.createdAt)}
-          className={`mt-1 px-1 text-[10px] text-slate-600 ${isOwnMessage ? "text-right" : "text-left"}`}
+          className={`mt-1 px-1 text-[10px] text-slate-500 ${isOwnMessage ? "text-right" : "text-left"}`}
         >
           {formatMessageTime(message.createdAt)}
         </time>

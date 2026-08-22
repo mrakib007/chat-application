@@ -10,6 +10,7 @@ import {
 
 describe("chat appearance persistence", () => {
   it("uses a conversation-scoped key and the default appearance", () => {
+    expect(DEFAULT_CHAT_APPEARANCE.depth).toBe(40);
     expect(getChatAppearanceStorageKey("conversation-1")).toBe(
       `${CHAT_APPEARANCE_STORAGE_PREFIX}.conversation-1`,
     );
